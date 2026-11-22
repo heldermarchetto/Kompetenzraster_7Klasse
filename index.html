@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kompetenzraster Geometrie 7 – Ortslinien und Dreiecke (DFU)</title>
+<style>
+:root{
+  --bg:#f6f1e7; --card:#fffdf8; --ink:#22303c; --mut:#6b7785; --line:#e2d9c8;
+  --acc:#1f6f78; --acc2:#f2a900; --ok:#2f9e44; --okbg:#e6f6ea; --err:#c92a2a; --errbg:#fdecec;
+  --k:#1c6fd1; --ms:#d6336c; --wh:#2f9e44; --mp:#e8590c; --par:#7048e8;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.2;margin:.2em 0 .5em}
+h1{font-size:1.7rem} h2{font-size:1.35rem} h3{font-size:1.1rem}
+#top{position:sticky;top:0;z-index:20;background:var(--acc);color:#fff;display:flex;align-items:center;gap:.6rem;padding:.5rem .9rem;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#top .brand{font-weight:700;font-size:1.1rem;cursor:pointer;margin-right:auto;display:flex;align-items:center;gap:.4rem}
+#top .pill{background:rgba(255,255,255,.16);border-radius:99px;padding:.2rem .7rem;font-size:.92rem;white-space:nowrap}
+#top .pill.star{background:#fff;color:#7a5200;font-weight:700}
+#top button{background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:99px;padding:.2rem .7rem;cursor:pointer;font-size:.9rem}
+main{max-width:1120px;margin:0 auto;padding:1rem .9rem 4rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.2rem;box-shadow:0 1px 3px rgba(60,40,0,.06)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:.65rem 1.1rem;font-weight:600;cursor:pointer;min-height:46px}
+.btn:active{transform:translateY(1px)}
+.btn.sec{background:#fff;color:var(--acc);border:2px solid var(--acc)}
+.btn.small{min-height:38px;padding:.35rem .8rem;font-size:.95rem}
+.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut)} .en{color:var(--mut);font-style:italic;font-size:.92em}
+.crumb{display:flex;align-items:center;gap:.6rem;margin-bottom:.8rem;flex-wrap:wrap}
+.crumb h2{margin:0}
+/* Login */
+.login{max-width:560px;margin:1.5rem auto}
+.login label{display:block;font-weight:600;margin:.9rem 0 .25rem}
+.login input,.login select{width:100%;padding:.7rem .8rem;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:1.05rem}
+.login input:focus{outline:none;border-color:var(--acc)}
+/* Home */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.9rem}
+.st{cursor:pointer;display:flex;gap:.9rem;align-items:flex-start;transition:transform .12s}
+.st:hover{transform:translateY(-2px)}
+.st .ico{font-size:2rem;width:58px;height:58px;border-radius:14px;display:grid;place-items:center;background:#eaf3f3;flex:none}
+.st h3{margin:0}
+.bar{height:9px;border-radius:9px;background:#ece4d4;overflow:hidden;margin-top:.5rem}
+.bar i{display:block;height:100%;background:var(--acc2);border-radius:9px}
+.stars{letter-spacing:1px;font-size:1.05rem}
+.stars .off{filter:grayscale(1);opacity:.28}
+.tasklist{display:grid;gap:.6rem}
+.task{display:flex;align-items:center;gap:.8rem;cursor:pointer}
+.task .n{width:38px;height:38px;border-radius:50%;background:#eaf3f3;display:grid;place-items:center;font-weight:700;flex:none}
+.task.done .n{background:#fff3cd}
+.task .go{margin-left:auto;color:var(--acc);font-weight:700}
+.hero{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+.hero .big{font-size:2.2rem;font-weight:800;color:#7a5200}
+/* Layout for board tasks */
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:1rem;align-items:start}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.board{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.panel{display:grid;gap:.7rem}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem .85rem}
+.merk{background:#fff8e1;border:2px solid var(--acc2);border-radius:12px;padding:.7rem .85rem}
+.merk b.t{display:block;color:#7a5200;margin-bottom:.15rem}
+.fb{min-height:1.2rem;border-radius:12px;padding:.6rem .8rem;font-weight:600}
+.fb:empty{padding:0}
+.fb.ok{background:var(--okbg);color:#1b6b2f}
+.fb.err{background:var(--errbg);color:var(--err)}
+.fb.info{background:#e8f1f8;color:#1d4f73}
+.read{display:grid;gap:.35rem}
+.read div{display:flex;justify-content:space-between;background:#f3efe6;border-radius:10px;padding:.4rem .7rem;font-variant-numeric:tabular-nums}
+.read div b{font-size:1.1rem}
+.read.good div{background:var(--okbg);color:#1b6b2f}
+.dots{display:flex;gap:.3rem;flex-wrap:wrap}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--acc);display:block}
+.dots i.on{background:var(--acc)}
+ol.steps{margin:0;padding-left:1.4rem;display:grid;gap:.35rem}
+ol.steps li{padding:.3rem .5rem;border-radius:8px;color:var(--mut)}
+ol.steps li.cur{background:#e8f1f8;color:var(--ink);font-weight:600}
+ol.steps li.fin::marker{color:var(--ok)}
+.ctl{display:grid;gap:.5rem}
+.slid{display:flex;align-items:center;gap:.5rem}
+.slid input[type=range]{flex:1;height:38px}
+.slid .pm{width:44px;height:44px;border-radius:50%;border:2px solid var(--acc);background:#fff;color:var(--acc);font-weight:800;font-size:1.2rem;cursor:pointer}
+.val{font-weight:800;font-size:1.25rem;text-align:center;font-variant-numeric:tabular-nums}
+.opts{display:grid;gap:.5rem}
+.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:.65rem .8rem;cursor:pointer;min-height:46px}
+.opt:hover{border-color:var(--acc)}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.wrong{background:var(--errbg);border-color:var(--err);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.q{font-weight:700;font-size:1.1rem;margin-bottom:.5rem}
+/* Glossary */
+.gl{border-bottom:2px dotted var(--acc);cursor:help}
+#pop{position:fixed;z-index:50;background:#22303c;color:#fff;padding:.4rem .7rem;border-radius:10px;font-size:.95rem;max-width:260px;display:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:60;background:#fff3cd;border:2px solid var(--acc2);color:#7a5200;font-weight:800;font-size:1.2rem;padding:.6rem 1.2rem;border-radius:99px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+#toast.show{display:block;animation:pop .5s}
+@keyframes pop{0%{transform:translateX(-50%) scale(.5)}60%{transform:translateX(-50%) scale(1.15)}100%{transform:translateX(-50%) scale(1)}}
+.donebox{margin-top:1rem;border:2px solid var(--acc2);background:#fffaf0}
+/* Words */
+.flash{max-width:560px;margin:0 auto;text-align:center}
+.flash .w{font-size:1.8rem;font-weight:800}
+.flash svg,.pic svg{width:200px;height:150px;max-width:100%}
+.art-der{color:#1c6fd1}.art-die{color:#d6336c}.art-das{color:#2f9e44}
+.tiles{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;min-height:54px}
+.tile{background:#fff;border:2px solid var(--acc);border-radius:10px;padding:.5rem .8rem;font-weight:700;cursor:pointer;font-size:1.1rem;min-height:46px}
+.tile.used{opacity:.25;pointer-events:none}
+.build{min-height:58px;border:2px dashed var(--line);border-radius:12px;padding:.5rem;display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;align-items:center;background:#fff;font-size:1.2rem;font-weight:700}
+.inp{width:100%;max-width:460px;padding:.7rem .8rem;border:2px solid var(--line);border-radius:12px;font-size:1.3rem;text-align:center;background:#fff;letter-spacing:.5px}
+.inp:focus{outline:none;border-color:var(--acc)}
+.mask{font:700 1.7rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:3px}
+.center{text-align:center;display:grid;gap:.8rem;justify-items:center}
+.prog{font-size:.92rem;color:var(--mut)}
+.sort{display:grid;gap:.4rem}
+.sort .it{display:flex;align-items:center;gap:.5rem;background:#fff;border:2px solid var(--line);border-radius:12px;padding:.45rem .6rem}
+.sort .it span{flex:1}
+.sort .it button{width:40px;height:40px;border-radius:10px;border:2px solid var(--acc);background:#fff;color:var(--acc);font-weight:800;cursor:pointer}
+.sort .it.right{border-color:var(--ok);background:var(--okbg)}
+.sort .it.wrong{border-color:var(--err);background:var(--errbg)}
+select.gap{font-weight:700;border:2px solid var(--acc);border-radius:8px;padding:.2rem .3rem;background:#fff;margin:.15rem 0}
+select.gap.right{border-color:var(--ok);background:var(--okbg)} select.gap.wrong{border-color:var(--err);background:var(--errbg)}
+.gaptext{line-height:2.3}
+/* SVG board styles (1 cm = 100 units) */
+.board .g1{stroke:#dfe7ee;stroke-width:1.5} .board .g2{stroke:#eef3f7;stroke-width:1}
+.board line,.board circle,.board path,.board polyline,.board polygon{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.board .giv{stroke:#22303c;stroke-width:5}
+.board .aux{stroke:#8793a0;stroke-width:3;stroke-dasharray:14 12}
+.board .thin{stroke:#8793a0;stroke-width:3}
+.board .k{stroke:var(--k);stroke-width:5} .board .ms{stroke:var(--ms);stroke-width:5}
+.board .wh{stroke:var(--wh);stroke-width:5} .board .mp{stroke:var(--mp);stroke-width:5}
+.board .par{stroke:var(--par);stroke-width:5}
+.board .tri{stroke:#22303c;stroke-width:6;fill:rgba(242,169,0,.18)}
+.board .sol{stroke:var(--acc2);stroke-width:16;opacity:.75}
+.board .fillk{fill:rgba(28,111,209,.12);stroke:none}
+.board .pv{stroke:var(--acc);stroke-width:4;stroke-dasharray:10 10}
+.board .dot{fill:#22303c;stroke:#fff;stroke-width:3}
+.board .dot.open{fill:#fff;stroke:#22303c;stroke-width:5}
+.board .dot.sol{fill:var(--acc2);stroke:#7a5200;stroke-width:4;opacity:1}
+.board .dot.mk{fill:var(--ok);stroke:#fff;stroke-width:3}
+.board .dot.q{fill:#fff;stroke:var(--acc);stroke-width:5}
+.board text{font:600 38px "Avenir Next","Segoe UI",system-ui,sans-serif;fill:#22303c;stroke:none;paint-order:stroke}
+.board text.h{stroke:#fff;stroke-width:9px}
+.board text.c-k{fill:var(--k)} .board text.c-ms{fill:var(--ms)} .board text.c-wh{fill:var(--wh)} .board text.c-mp{fill:var(--mp)} .board text.c-par{fill:var(--par)} .board text.c-acc{fill:var(--acc)}
+.board .hot{fill:rgba(31,111,120,.001);stroke:rgba(31,111,120,.35);stroke-width:4;stroke-dasharray:10 9;cursor:pointer}
+.board .hot:hover{fill:rgba(31,111,120,.12)}
+.board .handle{fill:var(--acc2);stroke:#7a5200;stroke-width:5;cursor:grab}
+.board .anim{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.cert{text-align:center;border:3px double var(--acc2)}
+.chk{display:flex;gap:.55rem;align-items:flex-start;padding:.3rem 0;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:.15rem;accent-color:var(--acc)}
+/* Zeichnen */
+.phases{display:flex;gap:.4rem;margin-bottom:.8rem;flex-wrap:wrap}
+.ph{flex:1;min-width:150px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:.55rem;font-weight:700;cursor:pointer;min-height:46px}
+.ph.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.ph.ok::after{content:' ✅'}
+.ph[disabled]{opacity:.4;cursor:default}
+.two.draw{grid-template-columns:minmax(0,1.9fr) minmax(260px,1fr)}
+@media(max-width:900px){.two.draw{grid-template-columns:1fr}}
+.tools{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.5rem;align-items:center}
+.tool{border:2px solid var(--line);background:#fff;border-radius:12px;padding:.25rem .55rem;min-height:46px;display:flex;align-items:center;gap:.3rem;font-weight:600;font-size:.92rem;cursor:pointer;color:var(--ink)}
+.tool svg{width:24px;height:24px;flex:none}
+.tool.on{border-color:var(--acc);background:#dff0f1;color:var(--acc)}
+.tools .sep{flex:1}
+.thelp{margin-top:.45rem;background:#e8f1f8;color:#1d4f73;border-radius:10px;padding:.45rem .7rem;font-size:.95rem;min-height:2.2rem}
+ol.instr{margin:.35rem 0 0;padding-left:1.4rem;display:grid;gap:.3rem}
+ol.instr li.heft{color:var(--mut)}
+.tag{display:inline-block;font-size:.78rem;background:#f3efe6;border-radius:99px;padding:0 .45rem;color:#7a5200;font-style:normal}
+.heftcard{display:grid;gap:.7rem;font-size:1.05rem}
+.heftcard ol.instr{gap:.5rem}
+.board.mini{margin-top:.5rem}
+.shot img{max-width:100%;max-height:440px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}
+.board .uc{stroke:#6a9be0;stroke-width:3} .board .uc2{stroke:#6a9be0;stroke-width:3}
+.board .ul{stroke:#5d6875;stroke-width:3.5}
+.board .ux{stroke:var(--acc);stroke-width:5} .board .ux2{stroke:#c2410c;stroke-width:7}
+.board .res{stroke:#22303c;stroke-width:6}
+.board .sel{stroke:var(--acc2);stroke-width:14;opacity:.55}
+.board .snap{fill:rgba(242,169,0,.25);stroke:var(--acc2);stroke-width:4}
+/* ---------- Kompetenzraster ---------- */
+#top .pill.prog{background:#fff;color:var(--acc);font-weight:700}
+.sm{font-size:.86rem}
+.hero .stats3{display:flex;gap:.6rem}
+.stats3 div{background:#f3efe6;border-radius:12px;padding:.45rem .8rem;text-align:center;min-width:86px}
+.stats3 b{display:block;font-size:1.35rem;color:var(--acc)} .stats3 span{font-size:.82rem;color:var(--mut)}
+.raster{display:grid;gap:.5rem}
+.raster .rh,.raster .rr{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(150px,1.1fr) 232px 150px 96px;gap:.8rem;align-items:center}
+.raster .rh{font-weight:700;color:var(--mut);font-size:.9rem;padding:0 1rem}
+.raster .rr{background:var(--card);border:1px solid var(--line);border-left:7px solid var(--line);border-radius:14px;padding:.75rem 1rem;box-shadow:0 1px 3px rgba(60,40,0,.06)}
+.raster .rr.lv-gruen{border-left-color:var(--ok)} .raster .rr.lv-gelb{border-left-color:var(--acc2)} .raster .rr.lv-rot{border-left-color:var(--err)}
+.raster .kc{display:grid;gap:.15rem} .raster .kc .ti{font-weight:800;color:var(--acc)}
+.raster .pc{display:grid;gap:.2rem;font-size:.88rem;color:var(--mut)} .raster .pc b{color:var(--ink)}
+.raster .need{grid-column:1/-1}
+@media(max-width:980px){.raster .rh{display:none}.raster .rr{grid-template-columns:1fr 1fr}.raster .kc{grid-column:1/-1}.raster .pc{grid-column:1/-1}}
+.rate{display:flex;gap:.3rem}
+.rate.nudge{animation:shake .35s 2}
+.rb{flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;padding:.25rem .2rem;cursor:pointer;display:grid;justify-items:center;min-height:52px;color:var(--mut)}
+.rb span{font-size:1.4rem;line-height:1.1;filter:grayscale(1);opacity:.55}
+.rb small{font-size:.7rem;line-height:1.1}
+.rb.on{border-color:var(--acc);background:#dff0f1;color:var(--acc);font-weight:700}
+.rb.on span{filter:none;opacity:1}
+.chip{display:inline-block;border-radius:99px;padding:.05rem .55rem;font-weight:800}
+.chip.ok{background:var(--okbg);color:#1b6b2f} .chip.mid{background:#fff3cd;color:#7a5200} .chip.bad{background:var(--errbg);color:var(--err)}
+.up{color:var(--ok)} .down{color:var(--err)}
+.kann{background:#eaf3f3;border-radius:12px;padding:.6rem .9rem;margin-bottom:.8rem}
+/* Erklärung */
+.learn{display:grid;gap:.9rem}
+.lcard h3{margin-top:0}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:.9rem;align-items:start}
+.fig{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:.4rem}
+.fig .board{border:0}
+.fig figcaption{font-size:.9rem;color:var(--mut);padding:.2rem .4rem}
+.lcard .fig{margin:.3rem 0 .6rem}
+.words{display:flex;flex-wrap:wrap;gap:.4rem}
+.wd{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.25rem .6rem}
+.wd i{display:block;font-size:.8rem;color:var(--mut)}
+.merk{margin-top:.6rem}
+.figwrap{max-width:420px;margin:0 auto .5rem}
+.figwrap.mini{max-width:330px}
+/* Test */
+.tbar{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;margin-bottom:.7rem}
+.tbar i{width:26px;height:12px;border-radius:6px;background:#ece4d4;display:block;font-style:normal}
+.tbar i.cur{background:var(--acc)} .tbar i.ok{background:var(--ok)} .tbar i.mid{background:var(--acc2)} .tbar i.bad{background:var(--err)}
+.tbar i.h{width:auto;height:auto;background:none;font-size:1rem;opacity:.5} .tbar i.h.cur{opacity:1}
+.qhead{font-weight:800;font-size:1.05rem;margin-bottom:.5rem}
+.inp.small{max-width:140px;font-size:1.2rem;padding:.45rem .6rem}
+.board .dot.bad{fill:var(--err);stroke:#fff;stroke-width:3}
+b.corr{color:var(--ok)}
+/* Ergebnis */
+.res{display:grid;gap:.9rem}
+.res .hero .big{font-size:2.6rem}
+.hero.lv-gruen .big{color:var(--ok)} .hero.lv-rot .big{color:var(--err)}
+.rec{border-width:2px} .rec.lv-gruen{border-color:var(--ok);background:#f3fbf5} .rec.lv-gelb{border-color:var(--acc2);background:#fffaf0} .rec.lv-rot{border-color:var(--err);background:#fff6f6}
+.rec h3{margin-top:0}
+.tline{position:relative;height:64px;background:#f3efe6;border-radius:12px;margin:.6rem 0 .5rem}
+.tline .band{position:absolute;top:16px;height:32px;background:rgba(31,111,120,.18);border-radius:8px}
+.tline .med,.tline .me{position:absolute;top:6px;bottom:6px;width:4px;margin-left:-2px;border-radius:2px}
+.tline .med{background:var(--acc)} .tline .me{background:var(--acc2);width:8px;margin-left:-4px}
+.tline span{position:absolute;white-space:nowrap;font-size:.8rem;font-weight:700;transform:translateX(-50%)}
+.tline .med span{top:-1.35rem;color:var(--acc)} .tline .me span{bottom:-1.35rem;color:#7a5200}
+table.qt{border-collapse:collapse;width:100%;margin-top:1rem;font-variant-numeric:tabular-nums}
+table.qt th,table.qt td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--line)}
+table.qt tr.ok td:nth-child(2){color:var(--ok);font-weight:700} table.qt tr.mid td:nth-child(2){color:#9a6b00;font-weight:700} table.qt tr.bad td:nth-child(2){color:var(--err);font-weight:700}
+svg.hist{width:100%;max-width:620px;height:auto}
+svg.hist rect.lv-gruen{fill:var(--ok)} svg.hist rect.lv-gelb{fill:var(--acc2)} svg.hist rect.lv-rot{fill:var(--err)}
+svg.hist text{font:700 13px system-ui,sans-serif;fill:var(--ink)} svg.hist text.s{font-weight:400;fill:var(--mut);font-size:11px}
+svg.hist .goal{stroke:var(--ok);stroke-dasharray:5 4;stroke-width:1.5}
+
+.guestbox{margin-top:1.1rem;padding-top:.9rem;border-top:1px dashed var(--line);display:grid;gap:.5rem}
+.guestinfo{border:2px solid var(--acc);background:#f2f8f8;margin-bottom:.9rem}
+
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="brand" id="brand">📋 Kompetenzraster Geometrie</div>
+  <span class="pill" id="who" hidden></span>
+  <span class="pill" id="cloud" hidden title="Speicher-Status"></span>
+  <span class="pill prog" id="prog" hidden title="Themen mit mindestens 85 %">✅ 0 / 8</span>
+  <button id="logout" hidden>Abmelden</button>
+</header>
+<main id="main"></main>
+<div id="toast"></div>
+<div id="pop"></div>
+<script>
+'use strict';
+/* =====================================================================
+   EINSTELLUNGEN FÜR DIE LEHRKRAFT
+   Die Seite arbeitet mit dem „Fortschritt-Server“ (Google Sheet + Code.gs, Version 4).
+   Die Server-ID kommt normalerweise aus dem Link:  ...?u=7a-03&s=<Server-ID>
+   (so stehen die Links auf den Zugangskarten / QR-Codes).
+   SERVER_ID : optional fest eintragen (Teil der Web-App-URL zwischen /s/ und /exec).
+               Ohne Server-ID wird nur auf dem Gerät gespeichert.
+   APP_ID    : Name der Seite im Sheet (Blatt „📊 <APP_ID>“ und Zeile in „Seiten“).
+   Der anonyme Zeitvergleich braucht Code.gs Version 4 (Aktion „stats“).
+   ===================================================================== */
+const CONFIG = {
+  SERVER_ID: '',
+  APP_ID: 'kompetenzraster-geo-7',
+  TITEL: 'Kompetenzraster Geometrie 7 (Ortslinien und Dreiecke)'
+};
+const QS = new URLSearchParams(location.search);
+const SERVER_ID = (QS.get('s') || CONFIG.SERVER_ID || '').replace(/[^A-Za-z0-9_-]/g, '');
+const SERVER_URL = SERVER_ID ? 'https://script.google.com/macros/s/' + SERVER_ID + '/exec' : '';
+const PAGE_LINK = /^https:/.test(location.href) ? location.origin + location.pathname : '';
+
+/* ---------- kleine Helfer ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (typeof props === 'string') e.innerHTML = props;
+  else if (props) for (const k in props) {
+    if (k === 'class') e.className = props[k];
+    else if (k === 'html') e.innerHTML = props[k];
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), props[k]);
+    else e.setAttribute(k, props[k]);
+  }
+  for (const k of kids) if (k) e.append(k);
+  return e;
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+const rint = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const num = v => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v.toFixed(1).replace('.', ','));
+const cm = v => num(v) + '&nbsp;cm';
+const f1 = v => v.toFixed(1).replace('.', ',');
+const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const parseNum = s => { const v = parseFloat(String(s).replace(',', '.').replace(/[^\d.\-]/g, '')); return isFinite(v) ? v : null; };
+
+/* ---------- Glossar (Deutsch -> Englisch als Hilfe) ---------- */
+const GLOSS = {
+  'Ortslinien': 'loci (lines of points with the same property)', 'Ortslinie': 'locus (line of all points with the same property)',
+  'Abstand': 'distance', 'gleich weit entfernt': 'equidistant (the same distance away)', 'entfernt': 'away',
+  'Mittelsenkrechten': 'perpendicular bisector', 'Mittelsenkrechte': 'perpendicular bisector',
+  'Winkelhalbierenden': 'angle bisector(s)', 'Winkelhalbierende': 'angle bisector',
+  'Mittelparallelen': 'mid-parallel line', 'Mittelparallele': 'mid-parallel line (halfway between two parallel lines)',
+  'Parallelenpaar': 'pair of parallel lines', 'Parallelen': 'parallel lines', 'Parallele': 'parallel line',
+  'Schnittpunkte': 'points of intersection', 'Schnittpunkt': 'point of intersection',
+  'Geraden': 'straight line(s)', 'Gerade': 'straight line', 'Halbgerade': 'ray', 'Strecke': 'line segment',
+  'Kreise': 'circles', 'Kreis': 'circle', 'Radius': 'radius', 'Zirkel': 'compasses', 'Lineal': 'ruler', 'Geodreieck': 'set square',
+  'Senkrechte': 'perpendicular line', 'senkrecht': 'perpendicular (at 90°)', 'Schenkeln': 'arms of the angle', 'Schenkel': 'arm (of an angle) / leg (of a triangle)',
+  'Winkel': 'angle', 'Dreiecke': 'triangles', 'Dreieck': 'triangle', 'Seiten': 'sides', 'Seite': 'side', 'Höhe': 'height (altitude)', 'Ecken': 'vertices (corners)', 'Ecke': 'vertex (corner)',
+  'Eigenschaft': 'property', 'schneiden sich': 'intersect', 'schneidet': 'intersects', 'deckungsgleich': 'congruent (same shape and size)',
+  'Konstruktionsbeschreibung': 'description of the construction', 'Bedingungen': 'conditions', 'Bedingung': 'condition',
+  'Mitte': 'middle / midpoint', 'gegenüber': 'opposite', 'Schatz': 'treasure', 'Reihenfolge': 'order', 'Hälfte': 'half',
+  'Konstruiere': 'construct (draw exactly with compasses and ruler)', 'Markiere': 'mark', 'Bestimme': 'determine / find', 'Beschreibe': 'describe',
+  'Beschrifte': 'label', 'Miss': 'measure', 'Begründe': 'give reasons (explain why)', 'Entscheide': 'decide', 'Gib an': 'state', 'Nenne': 'name',
+  'Verbinde': 'connect', 'Stelle': 'set', 'weniger als': 'less than', 'höchstens': 'at most', 'mindestens': 'at least', 'Inneren': 'inside', 'Lösung': 'solution',
+  'Heft': 'exercise book', 'Bleistift': 'pencil', 'Scheitelpunkt': 'vertex (corner point of an angle)', 'Hilfslinien': 'construction lines',
+  'Planfigur': 'sketch plan (rough sketch before constructing)', 'gleichschenklig': 'isosceles', 'gleichschenkliges': 'isosceles', 'Basis': 'base',
+  'Dreiecksungleichung': 'triangle inequality', 'Winkelsumme': 'sum of the angles', 'abtragen': 'mark off (measure and draw)', 'Einschätzung': 'self-assessment',
+  'Kompetenzraster': 'skills grid (checklist of what you can do)', 'Gegeben': 'given', 'gegeben': 'given', 'gegebenen': 'given'
+};
+const GLRE = new RegExp('(^|[^A-Za-zÄÖÜäöüß])(' + Object.keys(GLOSS).sort((a, b) => b.length - a.length).join('|') + ')(?![A-Za-zÄÖÜäöüß])', 'g');
+/* T(): markiert Fachwörter im Text. Antippen zeigt die englische Bedeutung. */
+function T(html) {
+  return String(html).split(/(<[^>]+>)/).map(p => p.startsWith('<') ? p : p.replace(GLRE, (m, pre, w) => `${pre}<span class="gl" data-en="${GLOSS[w]}">${w}</span>`)).join('');
+}
+document.addEventListener('click', e => {
+  const pop = $('#pop'), g = e.target.closest && e.target.closest('.gl');
+  if (!g) { pop.style.display = 'none'; return; }
+  pop.textContent = '🇬🇧 ' + g.dataset.en; pop.style.display = 'block';
+  const r = g.getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
+  pop.style.top = (r.bottom + 6) + 'px';
+});
+window.addEventListener('scroll', () => { $('#pop').style.display = 'none'; }, true);
+
+/* ---------- Zustand, Speichern, Google Sheet ---------- */
+/* ST = { user:{u,pin,name,klasse}, ts, sec,
+          rate:{T1:1|2|3}, rateLog:{T1:[[t,v],…]},
+          tries:{T1:[{t, sc, mx, sec, heft, q:{a:[pts,max,sec],…}, rate}]},
+          learn:{T1:Sekunden}, seen:{T1:t (letzte Erklärung)}, fotos:{T1:{id,t}},
+          vergleich:{T1:{s,p,q}} }   ← erster Versuch, für den anonymen Klassenvergleich */
+let ST = null, STATS = null;         // STATS: null = noch nicht geladen, false = Server kann es nicht
+const LS = 'kompetenzraster_geo7_v1';
+const userKey = u => LS + ':' + String(u.u).toLowerCase();
+const newState = u => ({ user: u, ts: 0, sec: 0, rate: {}, rateLog: {}, tries: {}, learn: {}, seen: {}, fotos: {}, vergleich: {} });
+function saveLocal() {
+  if (!ST || ST.user.guest) return;          // Gast-/Elternmodus: nichts speichern
+  try { localStorage.setItem(userKey(ST.user), JSON.stringify(ST)); localStorage.setItem(LS + ':last', JSON.stringify({ u: ST.user.u })); } catch (e) { }
+}
+let dirty = false, syncT = null, syncing = false;
+function save() { ST.ts = Date.now(); saveLocal(); dirty = true; clearTimeout(syncT); syncT = setTimeout(sync, 1500); header(); }
+async function api(data) {
+  const r = await fetch(SERVER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data), redirect: 'follow' });
+  return await r.json();
+}
+function cloud(state) {
+  const c = $('#cloud'); if (!ST) { c.hidden = true; return; } c.hidden = false;
+  c.textContent = { off: '💾 nur auf diesem Gerät', ok: '☁️ gespeichert', busy: '☁️ speichert …', err: '⚠️ offline – wird später gespeichert', guest: '👀 Gastmodus – nichts wird gespeichert' }[state];
+}
+function payload() {
+  const { user, ...state } = ST;
+  return { action: 'save', u: ST.user.u, p: ST.user.pin, app: CONFIG.APP_ID, titel: CONFIG.TITEL, link: PAGE_LINK, t: ST.ts || Date.now(), state, sum: summary() };
+}
+async function sync() {
+  if (ST && ST.user.guest) { cloud('guest'); return; }
+  if (!ST || !SERVER_URL) { cloud('off'); return; }
+  if (syncing || !dirty) return;
+  syncing = true; dirty = false; cloud('busy');
+  try { const r = await api(payload()); if (r && r.ok) cloud('ok'); else throw new Error(r && r.err); }
+  catch (e) { dirty = true; cloud('err'); }
+  syncing = false;
+  if (dirty) { clearTimeout(syncT); syncT = setTimeout(sync, 20000); }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && ST) {
+    saveLocal();
+    if (SERVER_URL && dirty && !ST.user.guest) try { if (navigator.sendBeacon(SERVER_URL, new Blob([JSON.stringify(payload())], { type: 'text/plain;charset=utf-8' }))) dirty = false; } catch (e) { }
+  }
+});
+let LEARN_T = null;   // Thema, dessen Erklärung gerade offen ist
+setInterval(() => {
+  if (ST && document.visibilityState === 'visible') {
+    ST.sec = (ST.sec || 0) + 10;
+    if (LEARN_T) ST.learn[LEARN_T] = (ST.learn[LEARN_T] || 0) + 10;
+    if (ST.sec % 60 === 0) { saveLocal(); dirty = true; if (ST.sec % 300 === 0) sync(); }
+  }
+}, 10000);
+
+async function loadStats() {
+  if (!SERVER_URL || !ST || ST.user.guest || STATS === false) return;
+  try {
+    const r = await api({ action: 'stats', u: ST.user.u, p: ST.user.pin, app: CONFIG.APP_ID, titel: CONFIG.TITEL, link: PAGE_LINK });
+    if (r && r.ok && r.themen) STATS = r.themen;
+    else if (r && r.err === 'aktion') STATS = false;     // alte Code.gs-Version ohne Statistik
+  } catch (e) { }
+}
+
+/* ---------- Geometrie ---------- */
+const V = {
+  add: (a, b) => ({ x: a.x + b.x, y: a.y + b.y }), sub: (a, b) => ({ x: a.x - b.x, y: a.y - b.y }),
+  mul: (a, k) => ({ x: a.x * k, y: a.y * k }), len: a => Math.hypot(a.x, a.y), dist: (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+  unit: a => { const l = Math.hypot(a.x, a.y) || 1; return { x: a.x / l, y: a.y / l }; }, perp: a => ({ x: -a.y, y: a.x }),
+  dot: (a, b) => a.x * b.x + a.y * b.y, cross: (a, b) => a.x * b.y - a.y * b.x, mid: (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }),
+  ang: deg => ({ x: Math.cos(deg * Math.PI / 180), y: -Math.sin(deg * Math.PI / 180) })   // y zeigt im Bild nach unten
+};
+const Ln = (p, d) => ({ p, d: V.unit(d) });                       // Gerade: Punkt + Richtung
+const LnPP = (a, b) => Ln(a, V.sub(b, a));
+const sdLine = (P, l) => V.cross(l.d, V.sub(P, l.p));              // Abstand mit Vorzeichen
+const dLine = (P, l) => Math.abs(sdLine(P, l));
+const proj = (P, l) => V.add(l.p, V.mul(l.d, V.dot(V.sub(P, l.p), l.d)));
+const shift = (l, k) => Ln(V.add(l.p, V.mul(V.perp(l.d), k)), l.d);
+const bisector = (A, B) => Ln(V.mid(A, B), V.perp(V.sub(B, A)));
+function xLL(l, m) { const c = V.cross(l.d, m.d); if (Math.abs(c) < 1e-9) return null; const t = V.cross(V.sub(m.p, l.p), m.d) / c; return V.add(l.p, V.mul(l.d, t)); }
+function xLC(l, C, r) { const F = proj(C, l), d = V.dist(F, C); if (d > r) return []; const h = Math.sqrt(r * r - d * d); return [V.add(F, V.mul(l.d, h)), V.add(F, V.mul(l.d, -h))]; }
+function xCC(A, r, B, s) { const d = V.dist(A, B); if (d > r + s || d < Math.abs(r - s) || d === 0) return []; const a = (r * r - s * s + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r * r - a * a)), u = V.unit(V.sub(B, A)), M = V.add(A, V.mul(u, a)), n = V.perp(u); return [V.add(M, V.mul(n, h)), V.add(M, V.mul(n, -h))]; }
+
+/* ---------- Zeichenbrett (SVG, 1 cm = 100 Einheiten) ---------- */
+const NS = 'http://www.w3.org/2000/svg', U = 100;
+function S(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function Board(host, W, H) {
+  const svg = S('svg', { viewBox: `0 0 ${W * U} ${H * U}`, class: 'board' }); host.append(svg);
+  const grid = S('g', {}, svg);
+  for (let x = 0; x <= W * 2; x++) S('line', { x1: x * 50, y1: 0, x2: x * 50, y2: H * U, class: x % 2 ? 'g2' : 'g1' }, grid);
+  for (let y = 0; y <= H * 2; y++) S('line', { x1: 0, y1: y * 50, x2: W * U, y2: y * 50, class: y % 2 ? 'g2' : 'g1' }, grid);
+  // Maßstab
+  const sc = S('g', {}, svg); S('line', { x1: 30, y1: H * U - 30, x2: 130, y2: H * U - 30, class: 'thin' }, sc);
+  S('line', { x1: 30, y1: H * U - 42, x2: 30, y2: H * U - 18, class: 'thin' }, sc); S('line', { x1: 130, y1: H * U - 42, x2: 130, y2: H * U - 18, class: 'thin' }, sc);
+  const st = S('text', { x: 80, y: H * U - 44, 'text-anchor': 'middle', style: 'font-size:26px;fill:#8793a0' }, sc); st.textContent = '1 cm';
+  const L = {};
+  for (const n of ['fill', 'loc', 'obj', 'pv', 'aux', 'pts', 'lab', 'hot', 'top']) L[n] = S('g', {}, svg);
+  const b = {
+    svg, W, H, layer: n => L[n], clear: n => { L[n].innerHTML = ''; },
+    seg(a, c, cls = 'giv', ly = 'obj') { return S('line', { x1: a.x * U, y1: a.y * U, x2: c.x * U, y2: c.y * U, class: cls }, L[ly]); },
+    line(l, cls = 'giv', ly = 'obj', anim) { const a = V.add(l.p, V.mul(l.d, -40)), c = V.add(l.p, V.mul(l.d, 40)); const e = b.seg(a, c, cls, ly); if (anim) { e.setAttribute('pathLength', 1); e.classList.add('anim'); } return e; },
+    ray(p, d, cls = 'giv', ly = 'obj') { return b.seg(p, V.add(p, V.mul(V.unit(d), 40)), cls, ly); },
+    circle(c, r, cls = 'k', ly = 'loc', anim) { const e = S('circle', { cx: c.x * U, cy: c.y * U, r: r * U, class: cls }, L[ly]); if (anim) { e.setAttribute('pathLength', 1); e.classList.add('anim'); } return e; },
+    poly(pts, cls = 'tri', ly = 'obj') { return S('polygon', { points: pts.map(p => p.x * U + ',' + p.y * U).join(' '), class: cls }, L[ly]); },
+    dot(p, label, cls = '', off, tcls = '') { const e = S('circle', { cx: p.x * U, cy: p.y * U, r: 11, class: 'dot ' + cls }, L.pts); if (label) b.text(V.add(p, off || { x: .22, y: -.22 }), label, tcls); return e; },
+    text(p, str, cls = '', ly = 'lab') { const t = S('text', { x: p.x * U, y: p.y * U, class: 'h ' + cls }, L[ly]); t.innerHTML = str; return t; },
+    hot(p, ly = 'hot') { return S('circle', { cx: p.x * U, cy: p.y * U, r: 46, class: 'hot' }, L[ly]); },
+    rightAngle(p, d1, d2, ly = 'aux') { // rechter Winkel: Viertelkreis mit Punkt (deutsche Schreibweise)
+      const r = .38, u = V.unit(d1), v = V.unit(d2), a = V.add(p, V.mul(u, r)), c = V.add(p, V.mul(v, r)), sweep = V.cross(u, v) > 0 ? 1 : 0;
+      const m = V.add(p, V.mul(V.unit(V.add(u, v)), r * .45)), g = S('g', {}, L[ly]);
+      S('path', { d: `M${a.x * U} ${a.y * U} A${r * U} ${r * U} 0 0 ${sweep} ${c.x * U} ${c.y * U}`, class: 'thin' }, g);
+      S('circle', { cx: m.x * U, cy: m.y * U, r: 5.5, style: 'fill:#8793a0;stroke:none' }, g);
+      return g;
+    },
+    arc(c, r, a0, a1, cls = 'thin', ly = 'aux') { // Winkel in Grad, mathematisch (gegen den Uhrzeigersinn)
+      const p0 = V.add(c, V.mul(V.ang(a0), r)), p1 = V.add(c, V.mul(V.ang(a1), r)), big = Math.abs(a1 - a0) > 180 ? 1 : 0;
+      return S('path', { d: `M${p0.x * U} ${p0.y * U} A${r * U} ${r * U} 0 ${big} ${a1 > a0 ? 0 : 1} ${p1.x * U} ${p1.y * U}`, class: cls }, L[ly]);
+    },
+    pos(ev) { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse()); return { x: q.x / U, y: q.y / U }; },
+    inside(p, m = .4) { return p.x > m && p.y > m && p.x < W - m && p.y < H - m; }
+  };
+  return b;
+}
+function lineLabel(b, l, name, t = 5, cls = '') { b.text(V.add(V.add(l.p, V.mul(l.d, t)), V.mul(V.perp(l.d), -.3)), name, cls); }
+
+/* =====================================================================
+   ZEICHNEN AM TABLET  (Zirkel, Lineal, Geodreieck)
+   1 Einheit = 1 cm – die Zahlen am Tablet sind die gleichen wie im Heft.
+   ===================================================================== */
+const SN = .4, TOL = .1, SUB = ['', '₁', '₂', '₃', '₄'];
+const mkL = (a, c, k) => ({ t: 'l', k, a, b: c, p: a, d: V.unit(V.sub(c, a)) });
+function lineRange(o) { if (o.k === 'seg') return [0, V.dist(o.a, o.b)]; if (o.k === 'ray') return [0, 1e9]; return [-1e9, 1e9]; }
+function onObj(o, X, e = .02) { if (o.t !== 'l') return true; const [a, b] = lineRange(o), t = V.dot(V.sub(X, o.p), o.d); return t > a - e && t < b + e; }
+function cuts(o1, o2) {
+  let X = [];
+  if (o1.t === 'l' && o2.t === 'l') { const x = xLL(o1, o2); if (x) X = [x]; }
+  else if (o1.t === 'l' && o2.t === 'c') X = xLC(o1, o2.c, o2.r);
+  else if (o1.t === 'c' && o2.t === 'l') X = xLC(o2, o1.c, o1.r);
+  else if (o1.t === 'c' && o2.t === 'c') X = xCC(o1.c, o1.r, o2.c, o2.r);
+  return X.filter(x => onObj(o1, x) && onObj(o2, x));
+}
+const sameLine = (o, tl) => Math.abs(V.cross(o.d, tl.d)) < .022 && dLine(tl.p, o) < TOL && dLine(V.add(tl.p, V.mul(tl.d, 3)), o) < TOL;
+const TOOL = {
+  zirkel: { n: 'Zirkel', ic: '<circle cx="14" cy="14" r="10"/><circle cx="14" cy="14" r="2" fill="currentColor"/>', help: '<b>Zirkel:</b> Setze den Finger auf den Mittelpunkt. Ziehe nach außen. Du siehst den Radius. Lass los.' },
+  gerade: { n: 'Gerade', ic: '<path d="M1 23L27 5"/><circle cx="8" cy="18" r="2" fill="currentColor"/><circle cx="20" cy="10" r="2" fill="currentColor"/>', help: '<b>Gerade:</b> Ziehe von einem Punkt zu einem zweiten Punkt. Die Gerade geht durch beide Punkte.' },
+  strecke: { n: 'Strecke', ic: '<path d="M5 21L23 7"/><path d="M2 17L8 25M20 3L26 11"/>', help: '<b>Strecke:</b> Ziehe vom Anfangspunkt zum Endpunkt. Du siehst die Länge.' },
+  halb: { n: 'Halbgerade', ic: '<path d="M4 22L27 5"/><circle cx="4" cy="22" r="2.5" fill="currentColor"/>', help: '<b>Halbgerade:</b> Ziehe vom Anfangspunkt durch einen zweiten Punkt.' },
+  senk: { n: 'Senkrechte', ic: '<path d="M2 23H26M14 23V3"/><path d="M14 17A6 6 0 0 1 20 23" stroke-width="1.5"/>', help: '<b>Senkrechte (Geodreieck):</b> Tippe zuerst auf die Gerade. Tippe dann auf den Punkt.' },
+  par: { n: 'Parallele', ic: '<path d="M2 20L26 12M2 12L26 4"/>', help: '<b>Parallele (Geodreieck):</b> Tippe zuerst auf die Gerade. Tippe dann auf den Punkt.' },
+  punkt: { n: 'Punkt', ic: '<path d="M8 8L20 20M8 20L20 8" stroke-width="3"/>', help: '<b>Punkt:</b> Tippe auf die Stelle. Tippe genau auf einen Schnittpunkt – der Punkt springt dann hin.' },
+  winkel: { n: 'Winkel', ic: '<path d="M3 23H26M3 23L20 5"/><path d="M13 23A10 10 0 0 0 10 15" stroke-width="1.6"/>', help: '<b>Winkel (Geodreieck):</b> Lege den Finger auf den Scheitelpunkt (z. B. A). Ziehe in die Richtung vom neuen Schenkel. Du siehst die Größe vom Winkel. Lass los.' },
+  radierer: { n: 'Radierer', ic: '<path d="M4 20L14 6L24 13L16 24H8Z"/><path d="M9 13L19 20"/>', help: '<b>Radierer:</b> Tippe auf eine Linie, einen Kreis oder einen Punkt. Er wird gelöscht.' }
+};
+
+function Sketch(host, cfg, onChange) {
+  const tools = cfg.tools || ['zirkel', 'gerade', 'strecke', 'senk', 'par', 'punkt', 'radierer'];
+  const bar = el('div', { class: 'tools' }), help = el('div', { class: 'thelp' });
+  const wrap = el('div'); host.append(bar, wrap, help);
+  const b = Board(wrap, cfg.W || 14, cfg.H || 9);
+  const sk = { b, P: {}, L: {}, given: [], objs: [], labels: [], tool: null };
+  const G = {
+    pt(n, p, off) { sk.P[n] = p; sk.given.push({ t: 'p', p }); b.dot(p, n, '', off); },
+    line(n, l, lt = 5.5) { sk.L[n] = l; sk.given.push({ t: 'l', k: 'line', p: l.p, d: l.d }); b.line(l); if (n) lineLabel(b, l, n, lt); },
+    seg(a, c) { sk.given.push(mkL(a, c, 'seg')); b.seg(a, c); },
+    ray(p, d) { sk.given.push({ t: 'l', k: 'ray', p, a: p, d: V.unit(d) }); b.ray(p, d); },
+    text(p, s, cls) { b.text(p, s, cls); }
+  };
+  cfg.given(G);
+  const gU = S('g', {}, b.layer('aux')), gT = S('g', {}, b.layer('top'));
+  let snaps = [], undo = [], drag = null, sel = null;
+  const say = h => { help.innerHTML = h; };
+  function calc() {
+    const all = sk.given.concat(sk.objs), out = [];
+    for (const o of all) { if (o.t === 'p') out.push(o.p); if (o.t === 'c') out.push(o.c); if (o.t === 'l' && o.k === 'seg') out.push(o.a, o.b); if (o.t === 'l' && o.k === 'ray') out.push(o.a); }
+    const ln = all.filter(o => o.t !== 'p');
+    for (let i = 0; i < ln.length; i++) for (let j = i + 1; j < ln.length; j++) out.push(...cuts(ln[i], ln[j]));
+    snaps = out.filter(p => p.x > -.3 && p.y > -.3 && p.x < b.W + .3 && p.y < b.H + .3);
+  }
+  function snap(q, tol = SN) { let best = null, bd = tol; for (const p of snaps) { const d = V.dist(p, q); if (d < bd) { bd = d; best = p; } } return best ? { x: best.x, y: best.y } : null; }
+  const P2 = p => `${p.x * U} ${p.y * U}`;
+  function drawObj(o, g, cls) {
+    if (o.t === 'c') return S('circle', { cx: o.c.x * U, cy: o.c.y * U, r: o.r * U, class: cls }, g);
+    if (o.t === 'l') { const a = o.k === 'line' ? V.add(o.p, V.mul(o.d, -40)) : o.p, c = o.k === 'seg' ? o.b : V.add(o.p, V.mul(o.d, 40)); return S('path', { d: `M${P2(a)}L${P2(c)}`, class: cls }, g); }
+    const k = 9; return S('path', { d: `M${o.p.x * U - k} ${o.p.y * U - k}l${2 * k} ${2 * k}m0 ${-2 * k}l${-2 * k} ${2 * k}`, class: cls }, g);
+  }
+  function render() {
+    gU.innerHTML = ''; gT.innerHTML = '';
+    for (const o of sk.objs) {
+      drawObj(o, o.t === 'p' ? gT : gU, o.cls || (o.t === 'c' ? 'uc' : o.t === 'l' ? 'ul' : 'ux'));
+      if (o.arc) { const r = .9, { c, b: bd, d: dd, side, ang } = o.arc, a = V.add(c, V.mul(bd, r)), e2 = V.add(c, V.mul(dd, r)), mm = V.add(c, V.mul(V.unit(V.add(bd, dd)), r + .45));
+        S('path', { d: `M${P2(a)}A${r * U} ${r * U} 0 0 ${side > 0 ? 1 : 0} ${P2(e2)}`, class: 'thin' }, gU);
+        const tt = S('text', { x: mm.x * U - 30, y: mm.y * U + 12, class: 'h', style: 'font-size:28px;fill:#5d6875' }, gT); tt.textContent = ang + '°'; }
+      if (o.ra) { // rechter Winkel: Viertelkreis mit Punkt
+        const r = .38, { F, u, v } = o.ra, a = V.add(F, V.mul(u, r)), c = V.add(F, V.mul(v, r)), m = V.add(F, V.mul(V.unit(V.add(u, v)), r * .45));
+        S('path', { d: `M${P2(a)}A${r * U} ${r * U} 0 0 ${V.cross(u, v) > 0 ? 1 : 0} ${P2(c)}`, class: 'thin' }, gU);
+        S('circle', { cx: m.x * U, cy: m.y * U, r: 5.5, style: 'fill:#8793a0;stroke:none' }, gU);
+      }
+    }
+    for (const l of sk.labels) { const t = S('text', { x: l.p.x * U, y: l.p.y * U, class: 'h ' + (l.cls || '') }, gT); t.textContent = l.s; }
+  }
+  function changed() { calc(); render(); onChange && onChange(); }
+  function commit(o) { undo.push(JSON.stringify(sk.objs)); sk.objs.push(o); changed(); }
+  const radii = () => sk.objs.filter(o => o.t === 'c').map(o => o.r).reverse();
+  function endFor(q) {
+    const d = drag;
+    if (sk.tool === 'zirkel') {
+      const raw = V.dist(q, d.s), mem = radii().find(x => Math.abs(x - raw) < .12);
+      if (mem != null) return { e: V.add(d.s, V.mul(V.unit(V.sub(q, d.s)), mem)), r: mem };
+      const sp = snap(q, .25); if (sp && V.dist(sp, d.s) > .2) return { e: sp, r: V.dist(sp, d.s), hit: true };
+      const r = Math.round(raw * 10) / 10; return { e: V.add(d.s, V.mul(V.unit(V.sub(q, d.s)), r)), r };
+    }
+    const sp = snap(q); if (sp) return { e: sp, hit: true };
+    if (sk.tool === 'strecke') { const L = Math.round(V.dist(q, d.s) * 10) / 10; return { e: V.add(d.s, V.mul(V.unit(V.sub(q, d.s)), L)) }; }
+    return { e: q };
+  }
+  const pv = b.layer('pv'), hot = b.layer('hot');
+  const ring = (p, g = pv) => S('circle', { cx: p.x * U, cy: p.y * U, r: 20, class: 'snap' }, g);
+  const lab = (p, s) => { const t = S('text', { x: p.x * U + 24, y: p.y * U - 22, class: 'h c-acc' }, pv); t.textContent = s; };
+  function wDir(d, q) {
+    const v = V.unit(V.sub(q, d.s)), bd = d.base, side = V.cross(bd, v) >= 0 ? 1 : -1;
+    const ang = Math.round(Math.atan2(Math.abs(V.cross(bd, v)), V.dot(bd, v)) * 180 / Math.PI), t = ang * Math.PI / 180;
+    return { ang, side, d: V.unit(V.add(V.mul(bd, Math.cos(t)), V.mul(V.perp(bd), side * Math.sin(t)))) };
+  }
+  function preview(q) {
+    if (drag && drag.w) {
+      pv.innerHTML = ''; const d = drag; if (V.dist(q, d.s) < .3) return; const w = wDir(d, q); d.wd = w;
+      drawObj({ t: 'l', k: 'ray', p: d.s, a: d.s, d: w.d }, pv, 'pv'); ring(d.s);
+      const r = .9, a = V.add(d.s, V.mul(d.base, r)), e2 = V.add(d.s, V.mul(w.d, r));
+      S('path', { d: `M${P2(a)}A${r * U} ${r * U} 0 0 ${w.side > 0 ? 1 : 0} ${P2(e2)}`, class: 'pv' }, pv);
+      lab(V.add(d.s, V.mul(w.d, 2.2)), w.ang + '°'); return;
+    }
+    pv.innerHTML = ''; const d = drag, r = endFor(q); d.end = r;
+    if (d.hitS) ring(d.s); if (r.hit) ring(r.e);
+    if (sk.tool === 'zirkel') { drawObj({ t: 'c', c: d.s, r: r.r }, pv, 'pv'); S('path', { d: `M${P2(d.s)}L${P2(r.e)}`, class: 'pv' }, pv); lab(r.e, 'r = ' + f1(r.r) + ' cm'); }
+    else if (V.dist(d.s, r.e) > .05) {
+      const k = sk.tool === 'gerade' ? 'line' : sk.tool === 'halb' ? 'ray' : 'seg';
+      drawObj(mkL(d.s, r.e, k), pv, 'pv');
+      if (sk.tool === 'strecke') lab(r.e, f1(V.dist(d.s, r.e)) + ' cm');
+    }
+  }
+  function nearestLine(q) {
+    let best = null, bd = .4;
+    for (const o of sk.given.concat(sk.objs)) if (o.t === 'l') { const dd = dLine(q, o); if (dd < bd && onObj(o, proj(q, o), .3)) { bd = dd; best = o; } }
+    return best;
+  }
+  function nearestUser(q) {
+    let best = null, bd = .4;
+    for (const o of sk.objs) {
+      const dd = o.t === 'c' ? Math.abs(V.dist(q, o.c) - o.r) : o.t === 'l' ? (onObj(o, proj(q, o), .2) ? dLine(q, o) : 9) : V.dist(q, o.p) * .8;
+      if (dd < bd) { bd = dd; best = o; }
+    }
+    return best;
+  }
+  function setTool(n) {
+    sk.tool = n; sel = null; hot.innerHTML = ''; pv.innerHTML = '';
+    bar.querySelectorAll('.tool').forEach(x => x.classList.toggle('on', x.dataset.t === n)); say(T(TOOL[n].help));
+  }
+  for (const n of tools) {
+    const bt = el('button', { class: 'tool', 'data-t': n, html: `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${TOOL[n].ic}</svg>${TOOL[n].n}` });
+    bt.addEventListener('click', () => setTool(n)); bar.append(bt);
+  }
+  bar.append(el('span', { class: 'sep' }),
+    el('button', { class: 'tool', html: '↶ Zurück', title: 'Rückgängig', onclick: () => { if (!undo.length) return; sk.objs = JSON.parse(undo.pop()); changed(); } }),
+    el('button', { class: 'tool', html: '🗑 Neu', title: 'Alles löschen', onclick: () => { if (!sk.objs.length) return; undo.push(JSON.stringify(sk.objs)); sk.objs = []; changed(); } }));
+  b.svg.addEventListener('pointerdown', e => {
+    if (!sk.tool) { say('👆 Wähle zuerst oben ein Werkzeug.'); return; }
+    e.preventDefault();
+    const q = b.pos(e), sp = snap(q), T0 = sk.tool;
+    if (['zirkel', 'gerade', 'strecke', 'halb'].includes(T0)) {
+      drag = { s: sp || q, hitS: !!sp, id: e.pointerId }; try { b.svg.setPointerCapture(e.pointerId); } catch (x) { }
+      preview(q); return;
+    }
+    if (T0 === 'winkel') {
+      if (!sp) { say('Setze den Finger <b>genau auf einen Punkt</b>: auf den Scheitelpunkt vom Winkel.'); return; }
+      const ls = sk.given.concat(sk.objs).filter(o => o.t === 'l' && dLine(sp, o) < TOL && onObj(o, sp, .05)).sort((x, y) => (x.k === 'seg' ? 0 : 1) - (y.k === 'seg' ? 0 : 1));
+      if (!ls.length) { say('An diesem Punkt fehlt der erste Schenkel. Zeichne zuerst eine <b>Strecke</b> (z. B. AB).'); return; }
+      const o = ls[0]; let bd = o.d;
+      if (o.k === 'seg') bd = V.unit(V.sub(V.dist(o.a, sp) < TOL ? o.b : o.a, sp));
+      drag = { s: sp, w: true, base: bd, id: e.pointerId }; try { b.svg.setPointerCapture(e.pointerId); } catch (x) { }
+      say('Ziehe jetzt. Du siehst die Größe vom Winkel. <b>Lass los</b>, wenn sie stimmt.'); return;
+    }
+    if (T0 === 'punkt') { const p = sp || q; if (!sk.objs.some(o => o.t === 'p' && V.dist(o.p, p) < .05)) commit({ t: 'p', p }); return; }
+    if (T0 === 'radierer') { const o = nearestUser(q); if (o) { undo.push(JSON.stringify(sk.objs)); sk.objs.splice(sk.objs.indexOf(o), 1); changed(); } return; }
+    if (T0 === 'senk' || T0 === 'par') {
+      const word = T0 === 'senk' ? 'Senkrechte' : 'Parallele';
+      if (!sel) {
+        const l = nearestLine(q); if (!l) { say('Tippe zuerst <b>auf eine Gerade</b> (oder Strecke).'); return; }
+        sel = l; hot.innerHTML = ''; drawObj(l, hot, 'sel'); say(`Gut! Tippe jetzt auf den <b>Punkt</b>, durch den die ${word} gehen soll.`); return;
+      }
+      const p = sp || q, d = T0 === 'senk' ? V.perp(sel.d) : sel.d;
+      if (T0 === 'par' && dLine(p, sel) < .05) { say('Der Punkt liegt auf der Geraden. Wähle einen Punkt <b>neben</b> der Geraden.'); return; }
+      const o = { t: 'l', k: 'line', p, d: V.unit(d) };
+      if (T0 === 'senk') { const F = xLL(sel, o); if (F) { const u = V.dist(p, F) > .05 ? V.unit(V.sub(p, F)) : o.d; o.ra = { F, u, v: sel.d }; } }
+      commit(o);
+      sel = null; hot.innerHTML = ''; say(T(TOOL[T0].help));
+    }
+  });
+  b.svg.addEventListener('pointermove', e => { if (drag && e.pointerId === drag.id) preview(b.pos(e)); });
+  const up = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null; pv.innerHTML = '';
+    if (d.w) { if (d.wd && d.wd.ang > 0 && d.wd.ang < 180) commit({ t: 'l', k: 'ray', a: d.s, p: d.s, d: d.wd.d, arc: { c: d.s, b: d.base, d: d.wd.d, side: d.wd.side, ang: d.wd.ang } }); say(T(TOOL.winkel.help)); return; }
+    const r = d.end || { e: d.s };
+    if (sk.tool === 'zirkel') { if (r.r >= .2) commit({ t: 'c', c: d.s, r: r.r }); }
+    else if (V.dist(d.s, r.e) > .2) commit(sk.tool === 'halb' ? { t: 'l', k: 'ray', a: d.s, p: d.s, d: V.unit(V.sub(r.e, d.s)) } : mkL(d.s, r.e, sk.tool === 'gerade' ? 'line' : 'seg'));
+  };
+  b.svg.addEventListener('pointerup', up); b.svg.addEventListener('pointercancel', e => { if (drag) { drag = null; pv.innerHTML = ''; } });
+  sk.render = render;
+  sk.reset = () => { sk.objs.forEach(o => { delete o.cls; }); sk.labels = []; };
+  sk.setTool = setTool;
+  calc(); say('👆 Wähle oben ein Werkzeug. Dann zeichne im Bild.');
+  return sk;
+}
+
+/* Prüf-Helfer für die Aufgaben */
+function Checker(sk) {
+  const objs = sk.objs, by = t => objs.filter(o => o.t === t);
+  const K = {
+    P: sk.P, L: sk.L,
+    circles: () => by('c'), lines: () => by('l'), points: () => by('p'),
+    circlesAt: (c, r) => by('c').filter(o => V.dist(o.c, c) < TOL && (r == null || Math.abs(o.r - r) < TOL)),
+    circleAt: (c, r) => K.circlesAt(c, r)[0],
+    lineLike: (tl, kinds) => by('l').find(o => (!kinds || kinds.includes(o.k)) && sameLine(o, tl)),
+    pointAt: p => by('p').find(o => V.dist(o.p, p) < .15),
+    seg: (A, B) => by('l').find(o => o.k === 'seg' && ((V.dist(o.a, A) < TOL && V.dist(o.b, B) < TOL) || (V.dist(o.a, B) < TOL && V.dist(o.b, A) < TOL))),
+    rayFrom: (P, dir) => by('l').find(o => sameLine(o, Ln(P, dir)) && (o.k === 'line' || (o.k === 'ray' ? V.dist(o.a, P) < TOL && V.dot(o.d, dir) > 0 : V.dot(V.sub(V.mid(o.a, o.b), P), dir) > 0))),
+    segsFrom: A => by('l').filter(o => o.k === 'seg' && (V.dist(o.a, A) < TOL || V.dist(o.b, A) < TOL)).map(o => ({ o, end: V.dist(o.a, A) < TOL ? o.b : o.a })),
+    mark: (o, cls) => { if (o) o.cls = cls; },
+    label: (p, s, cls) => sk.labels.push({ p, s, cls })
+  };
+  return K;
+}
+/* Mittelsenkrechte von AB richtig konstruiert? (gibt Fehlermeldung oder null zurück) */
+function checkMS(K, A, B, name = 'AB') {
+  const half = V.dist(A, B) / 2, cA = K.circlesAt(A), cB = K.circlesAt(B);
+  if (!cA.length || !cB.length) return `Konstruiere die Mittelsenkrechte von ${name} mit dem Zirkel: Zeichne zuerst je einen Kreis um ${name[0]} und um ${name[1]}.`;
+  const pair = cA.map(a => [a, cB.find(c => Math.abs(c.r - a.r) < TOL)]).find(p => p[1]);
+  if (!pair) return `Die Kreise um ${name[0]} und um ${name[1]} brauchen den <b>gleichen</b> Radius.`;
+  if (pair[0].r <= half + .05) return `Der Radius ist zu klein. Er muss größer sein als die Hälfte von ${name} (${f1(half)} cm). Dann schneiden sich die Kreise.`;
+  const m = K.lineLike(bisector(A, B), ['line', 'seg', 'ray']);
+  if (!m) return 'Die Kreise schneiden sich in zwei Punkten. Zeichne die <b>Gerade durch diese zwei Schnittpunkte</b>.';
+  K.mark(pair[0], 'uc2'); K.mark(pair[1], 'uc2');
+  return m;
+}
+
+function compress(file, max = 1600, q = .72) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bild')); };
+    img.src = url;
+  });
+}
+
+/* =====================================================================
+   AUFGABEN-TYPEN FÜR DEN TEST
+   Jede Aufgabe: { id, pts, render(host, fertig) }  →  fertig(punkte, text)
+   Bei jeder Aufgabe gibt es genau EINEN Versuch (Zeichnen: Prüfen mit Hinweisen).
+   ===================================================================== */
+TOOL.wahl = { n: 'Auswählen', ic: '<path d="M9 3V17L12.5 13.5L15.5 20.5L18 19.5L15 12.5H20Z" fill="currentColor" stroke-width="1"/>', help: '<b>Auswählen:</b> Tippe auf die Punkte P₁, P₂, …, die passen. Noch einmal tippen = abwählen.' };
+
+function fig(W, H, draw, cls = '') { const d = el('div', { class: 'figwrap ' + cls }); const b = Board(d, W, H); draw(b); return d; }
+const say = (fb, c, h) => { fb.className = 'fb ' + c; fb.innerHTML = T(h); };
+
+/* --- Multiple Choice (1 Punkt) --- */
+function mcItem(id, q, right, wrongs, o = {}) {
+  return { id, pts: o.pts || 1, kind: 'mc', render(host, fin) {
+    const box = el('div', { class: 'box' });
+    if (o.fig) box.append(o.fig());
+    box.append(el('div', { class: 'q', html: T(q) }));
+    const list = el('div', { class: 'opts' }), fb = el('div', { class: 'fb' });
+    let locked = false;
+    shuffle([right, ...wrongs]).forEach(t => {
+      const b = el('button', { class: 'opt', html: T(t) });
+      if (t === right) b.dataset.r = 1;
+      b.addEventListener('click', () => {
+        if (locked) return; locked = true;
+        if (t === right) { b.classList.add('right'); say(fb, 'ok', 'Richtig! ' + (o.why || '')); fin(o.pts || 1); }
+        else { b.classList.add('wrong'); list.querySelector('[data-r]').classList.add('right'); say(fb, 'err', 'Leider falsch. Richtig ist die grüne Antwort. ' + (o.why || '')); fin(0); }
+      });
+      list.append(b);
+    });
+    box.append(list, fb); host.append(box);
+  } };
+}
+
+/* --- Zahl eingeben (1 Punkt) --- */
+function numItem(id, q, ans, o = {}) {
+  const tol = o.tol == null ? .05 : o.tol, unit = o.unit == null ? 'cm' : o.unit;
+  return { id, pts: o.pts || 1, kind: 'num', render(host, fin) {
+    const box = el('div', { class: 'box' });
+    if (o.fig) box.append(o.fig());
+    const inp = el('input', { class: 'inp small', inputmode: 'decimal', autocomplete: 'off', placeholder: '?' });
+    const chk = el('button', { class: 'btn', html: 'Prüfen ✓' }), fb = el('div', { class: 'fb' });
+    box.append(el('div', { class: 'q', html: T(q) }), el('div', { class: 'row' }, inp, el('b', unit), chk), fb);
+    host.append(box);
+    let done = false;
+    const go = () => {
+      if (done) return; const v = parseNum(inp.value); if (v == null) { say(fb, 'info', 'Schreibe eine Zahl.'); return; }
+      done = true; inp.disabled = true; chk.disabled = true;
+      const ok = Math.abs(v - ans) <= tol + 1e-9;
+      say(fb, ok ? 'ok' : 'err', (ok ? 'Richtig! ' : `Leider falsch. Richtig ist <b>${num(ans)}${unit ? '&nbsp;' + unit : ''}</b>. `) + (o.why || ''));
+      fin(ok ? (o.pts || 1) : 0);
+    };
+    chk.addEventListener('click', go); inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  } };
+}
+
+/* --- Punkte auswählen (2 Punkte); Zirkel & Co. als Hilfe erlaubt --- */
+function pickItem(id, q, cfg) {
+  return { id, pts: 2, kind: 'pick', render(host, fin) {
+    const left = el('div'), right = el('div', { class: 'panel' });
+    host.append(el('div', { class: 'two draw' }, left, right));
+    const sk = Sketch(left, { W: cfg.W || 14, H: cfg.H || 9, tools: ['wahl', 'zirkel', 'gerade', 'senk', 'par', 'radierer'], given: cfg.given });
+    const g = S('g', {}, sk.b.layer('top')), sel = new Set(), dots = [];
+    cfg.cands.forEach((c, i) => {
+      const d = S('circle', { cx: c.p.x * U, cy: c.p.y * U, r: 14, class: 'dot q' }, g); dots.push(d);
+      const t = S('text', { x: c.p.x * U + 18, y: c.p.y * U - 16, class: 'h c-acc', style: 'font-size:30px' }, g); t.textContent = 'P' + (i + 1);
+    });
+    sk.setTool('wahl');
+    let fin2 = false;
+    sk.b.svg.addEventListener('pointerdown', e => {
+      if (fin2 || sk.tool !== 'wahl') return;
+      const p = sk.b.pos(e); let bi = -1, bd = .5;
+      cfg.cands.forEach((c, i) => { const d = V.dist(c.p, p); if (d < bd) { bd = d; bi = i; } });
+      if (bi < 0) return;
+      if (sel.has(bi)) { sel.delete(bi); dots[bi].setAttribute('class', 'dot q'); } else { sel.add(bi); dots[bi].setAttribute('class', 'dot sol'); }
+    });
+    const fb = el('div', { class: 'fb' }), chk = el('button', { class: 'btn', html: 'Fertig – das sind meine Punkte ✓' });
+    right.append(el('div', { class: 'box', html: T(q) + '<div class="mut" style="margin-top:.4rem">Du darfst Zirkel und Geodreieck als Hilfe benutzen. Dann wähle mit 👆 <b>Auswählen</b> die passenden Punkte.</div>' }), chk, fb);
+    chk.addEventListener('click', () => {
+      if (fin2) return; fin2 = true;
+      let wrong = 0;
+      cfg.cands.forEach((c, i) => {
+        const s = sel.has(i); if (s !== !!c.ok) wrong++;
+        dots[i].setAttribute('class', 'dot ' + (c.ok ? 'mk' : s ? 'bad' : ''));
+      });
+      const pts = wrong === 0 ? 2 : wrong === 1 ? 1 : 0;
+      if (cfg.reveal) cfg.reveal(sk.b);
+      say(fb, pts === 2 ? 'ok' : 'err', (pts === 2 ? 'Richtig! Alle Punkte stimmen. ' : `Du hast ${wrong} Fehler. Grün = richtige Punkte. `) + (cfg.why || ''));
+      fin(pts);
+    });
+  } };
+}
+
+/* --- Konstruieren am Tablet (2 Punkte, mit Hinweisen) + optional eine Messfrage (+1) --- */
+function sketchItem(id, cfg) {
+  const base = cfg.pts || 2, follow = cfg.follow;
+  return { id, pts: base + (follow ? 1 : 0), kind: 'sketch', render(host, fin) {
+    const left = el('div'), right = el('div', { class: 'panel' });
+    host.append(el('div', { class: 'two draw' }, left, right));
+    const fb = el('div', { class: 'fb' }), act = el('div', { class: 'row' });
+    const sk = Sketch(left, cfg, () => { if (fb.className.includes('err')) { fb.className = 'fb'; fb.innerHTML = ''; } });
+    let fails = 0, done = false, got = 0;
+    const chk = el('button', { class: 'btn', html: 'Prüfen ✓' }), skip = el('button', { class: 'btn sec small', html: 'Ich komme nicht weiter (0 Punkte)' });
+    right.append(el('div', { class: 'box', html: T(cfg.aufgabe) }));
+    if (cfg.tipp) right.append(el('div', { class: 'box mut', html: T('💡 ' + cfg.tipp) }));
+    right.append(el('div', { class: 'row' }, chk, skip), fb, act);
+    const end = pts => {
+      done = true; chk.remove(); skip.remove(); got = pts;
+      if (!follow) return fin(got);
+      const inp = el('input', { class: 'inp small', inputmode: 'decimal', autocomplete: 'off', placeholder: '?' }), b2 = el('button', { class: 'btn', html: 'Prüfen ✓' }), fb2 = el('div', { class: 'fb' });
+      act.append(el('div', { class: 'box', style: 'width:100%' }, el('div', { class: 'q', html: T(follow.q) }), el('div', { class: 'row' }, inp, el('b', follow.unit || ''), b2), fb2));
+      let ok2 = false;
+      const go = () => {
+        if (ok2) return; const v = parseNum(inp.value); if (v == null) { say(fb2, 'info', 'Schreibe eine Zahl.'); return; }
+        ok2 = true; inp.disabled = b2.disabled = true; const ok = Math.abs(v - follow.ans) <= (follow.tol || .1) + 1e-9;
+        say(fb2, ok ? 'ok' : 'err', ok ? 'Richtig gemessen!' : `Leider nicht genau genug. Richtig ist <b>${num(follow.ans)}&nbsp;${follow.unit || ''}</b>.`);
+        fin(got + (ok ? 1 : 0));
+      };
+      b2.addEventListener('click', go); inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    };
+    chk.addEventListener('click', () => {
+      if (done) return;
+      sk.reset(); const K = Checker(sk), msg = cfg.check(K); sk.render();
+      if (msg) { fails++; say(fb, 'err', msg + (fails >= 3 ? '<br><span class="mut">Für diese Aufgabe gibt es jetzt keine Punkte mehr. Du kannst sie trotzdem fertig zeichnen.</span>' : '')); return; }
+      const pts = fails === 0 ? base : fails <= 2 ? base - 1 : 0;
+      say(fb, 'ok', (pts === base ? 'Richtig – beim ersten Prüfen! ' : 'Richtig! ') + T(cfg.final || ''));
+      end(pts);
+    });
+    skip.addEventListener('click', () => { if (done) return; if (cfg.solve) cfg.solve(sk.b); say(fb, 'info', 'So sieht die Lösung aus (hellgrau). ' + T(cfg.final || '')); end(0); });
+  } };
+}
+
+/* --- Schritte ordnen (2 Punkte) --- */
+function orderItem(id, intro, steps) {
+  return { id, pts: 2, kind: 'order', render(host, fin) {
+    let order = shuffle(steps.map((s, i) => i)); if (order.every((v, i) => v === i)) order.reverse();
+    const list = el('div', { class: 'sort' }), fb = el('div', { class: 'fb' }); let done = false;
+    const chk = el('button', { class: 'btn', html: 'Prüfen ✓' });
+    host.append(el('div', { class: 'box', style: 'display:grid;gap:.6rem' }, el('div', { html: T(intro) }), list, chk, fb));
+    function draw(mark) {
+      list.innerHTML = '';
+      order.forEach((si, pos) => {
+        const it = el('div', { class: 'it' + (mark ? (si === pos ? ' right' : ' wrong') : '') }, el('b', (pos + 1) + '.'), el('span', { html: T(steps[si]) }));
+        if (!done) it.append(el('button', { html: '▲', onclick: () => mv(pos, -1) }), el('button', { html: '▼', onclick: () => mv(pos, 1) }));
+        list.append(it);
+      });
+    }
+    function mv(p, d) { const q = p + d; if (q < 0 || q >= order.length) return;[order[p], order[q]] = [order[q], order[p]]; draw(false); }
+    chk.addEventListener('click', () => {
+      if (done) return; done = true; chk.remove();
+      const wrong = order.filter((v, i) => v !== i).length, pts = wrong === 0 ? 2 : wrong <= 2 ? 1 : 0;
+      draw(true);
+      const right = el('ol', { class: 'instr' }); steps.forEach(s => right.append(el('li', { html: T(s) })));
+      say(fb, pts === 2 ? 'ok' : 'err', pts === 2 ? 'Richtig! Die Reihenfolge stimmt.' : 'Die Reihenfolge stimmt noch nicht ganz. So ist es richtig:');
+      if (pts < 2) fb.append(right);
+      fin(pts);
+    });
+    draw(false);
+  } };
+}
+
+/* --- Lückentext mit Auswahl (2 Punkte) --- */
+function gapItem(id, intro, parts) {
+  return { id, pts: 2, kind: 'gap', render(host, fin) {
+    const p = el('div', { class: 'gaptext' }), fb = el('div', { class: 'fb' }), sels = [];
+    parts.forEach(x => {
+      if (typeof x === 'string') p.append(el('span', { html: T(x) }));
+      else { const s = el('select', { class: 'gap' }, el('option', { value: '', html: '– ? –' }), ...shuffle(x.o).map(o => el('option', { value: o, html: o }))); s.dataset.a = x.a; sels.push(s); p.append(s); }
+    });
+    const chk = el('button', { class: 'btn', html: 'Prüfen ✓' });
+    host.append(el('div', { class: 'box', style: 'display:grid;gap:.6rem' }, el('div', { html: T(intro) }), p, chk, fb));
+    chk.addEventListener('click', () => {
+      if (sels.some(s => !s.value)) { say(fb, 'info', 'Fülle zuerst alle Lücken aus.'); return; }
+      chk.remove(); let wrong = 0;
+      sels.forEach(s => { const r = s.value === s.dataset.a; s.className = 'gap ' + (r ? 'right' : 'wrong'); s.disabled = true; if (!r) { wrong++; s.after(el('b', { class: 'corr', html: ' → ' + s.dataset.a })); } });
+      const pts = wrong === 0 ? 2 : wrong === 1 ? 1 : 0;
+      say(fb, pts === 2 ? 'ok' : 'err', pts === 2 ? 'Richtig! Alle Lücken stimmen.' : `${wrong} Lücke(n) falsch. Die richtigen Wörter stehen daneben.`);
+      fin(pts);
+    });
+  } };
+}
+
+/* --- Dreieck beschriften (2 Punkte) --- */
+function labelItem(id) {
+  return { id, pts: 2, kind: 'label', render(host, fin) {
+    const left = el('div'), right = el('div', { class: 'panel' }); host.append(el('div', { class: 'two' }, left, right));
+    const b = Board(left, 14, 9);
+    // zufälliges Dreieck, gegen den Uhrzeigersinn beschriftet (im Bild: A unten links, B unten rechts, C oben)
+    let rot, c0, al, be, A0, B0, C0; const M0 = { x: 7, y: 5.3 };
+    do {
+      rot = rnd(-15, 15); c0 = rnd(6.5, 8.5); al = rnd(35, 80); be = rnd(35, 80);
+      A0 = { x: -c0 / 2, y: 0 }; B0 = { x: c0 / 2, y: 0 }; C0 = xLL(Ln(A0, V.ang(al)), Ln(B0, V.ang(180 - be)));
+    } while (-C0.y < 3.5 || -C0.y > 5.8 || Math.abs(al - be) < 8);
+    const co = Math.cos(rot * Math.PI / 180), si = Math.sin(rot * Math.PI / 180);
+    const rt = p => V.add(M0, { x: p.x * co - p.y * si, y: p.x * si + p.y * co });
+    let A = rt(A0), B = rt(B0), C = rt(C0);
+    const sh = { x: 0, y: 4.7 - (Math.max(A.y, B.y, C.y) + Math.min(A.y, B.y, C.y)) / 2 }; A = V.add(A, sh); B = V.add(B, sh); C = V.add(C, sh);
+    b.poly([A, B, C]);
+    const G = V.mul(V.add(V.add(A, B), C), 1 / 3), out = (p, k) => V.add(p, V.mul(V.unit(V.sub(p, G)), k));
+    b.dot(A, ''); b.dot(B, ''); b.dot(C, '');
+    b.text(V.add(out(A, .55), { x: -.15, y: .15 }), 'A'); b.text(V.add(out(B, .55), { x: -.15, y: .15 }), 'B'); b.text(V.add(out(C, .55), { x: -.15, y: .15 }), 'C');
+    const P = { sa: V.mid(B, C), sb: V.mid(A, C), sc: V.mid(A, B), A, B, C };
+    for (const k of ['sa', 'sb', 'sc']) b.dot(P[k], '', 'q');
+    const lab = { sa: 'a', sb: 'b', sc: 'c', A: 'α', B: 'β', C: 'γ' };
+    const todo = shuffle([['Seite a', 'sa'], ['Seite b', 'sb'], ['Seite c', 'sc'], ['Winkel α', 'A'], ['Winkel β', 'B'], ['Winkel γ', 'C']]);
+    const q = el('div', { class: 'q' }), fb = el('div', { class: 'fb' }), prog = el('div', { class: 'prog' });
+    right.append(el('div', { class: 'box', html: T('Das Dreieck ist schon mit A, B, C beschriftet. Wo liegen die Seiten und Winkel?<br>Seiten: Tippe auf den Kreis in der Mitte der Seite. Winkel: Tippe auf die Ecke.') }), prog, q, fb);
+    let i = 0, err = 0;
+    const ask = () => { prog.textContent = `${i + 1} von 6`; q.innerHTML = T(`Tippe auf: <b>${todo[i][0]}</b>`); };
+    for (const k in P) { const h = b.hot(P[k]); h.addEventListener('pointerdown', ev => { ev.preventDefault(); tap(k); }); }
+    function tap(k) {
+      if (i >= 6) return;
+      if (k !== todo[i][1]) { err++; say(fb, 'err', 'Das stimmt nicht. Denke an die Regel: Die Seite a liegt <b>gegenüber</b> von A. Der Winkel α liegt <b>bei</b> A.'); return; }
+      const isS = k[0] === 's', p = isS ? out(P[k], .5) : V.add(P[k], V.mul(V.unit(V.sub(G, P[k])), .95));
+      b.text(V.add(p, { x: -.12, y: .14 }), lab[k], 'c-ms'); i++;
+      if (i >= 6) { b.clear('hot'); prog.textContent = ''; q.innerHTML = ''; const pts = err === 0 ? 2 : err <= 2 ? 1 : 0; say(fb, pts === 2 ? 'ok' : 'err', pts === 2 ? 'Richtig – ohne Fehler!' : `Fertig. Du hattest ${err} Fehler.`); fin(pts); }
+      else { say(fb, 'ok', 'Gut!'); ask(); }
+    }
+    ask();
+  } };
+}
+
+/* --- Schatzsuche: zwei Bedingungen, zwei Ortslinien (3 Punkte) --- */
+const LO = { kreis: 'auf einem <b>Kreis</b>', ms: 'auf der <b>Mittelsenkrechten</b>', wh: 'auf den zwei <b>Winkelhalbierenden</b>', mp: 'auf der <b>Mittelparallelen</b>', par: 'auf zwei <b>Parallelen</b> (Parallelenpaar)' };
+const apart = pts => pts.every((p, i) => pts.every((q, j) => i === j || V.dist(p, q) > 1));
+const B14 = { inside: (p, m = .5) => p.x > m && p.y > m && p.x < 14 - m && p.y < 9 - m };
+function huntItem(id, make) {
+  return { id, pts: 3, kind: 'hunt', render(host, fin) {
+    let sc = null; for (let i = 0; i < 3000 && !sc; i++) sc = make();
+    const left = el('div'), right = el('div', { class: 'panel' }); host.append(el('div', { class: 'two' }, left, right));
+    const b = Board(left, 14, 9); sc.draw(b);
+    const q = el('div'), fb = el('div', { class: 'fb' }); right.append(el('div', { class: 'box', html: T(sc.story) }), q, fb);
+    let ci = 0, pts = 0;
+    function askCond() {
+      q.innerHTML = '';
+      if (ci >= sc.conds.length) return tapPhase();
+      const c = sc.conds[ci], list = el('div', { class: 'opts' }); let locked = false;
+      q.append(el('div', { class: 'q', html: T(`Bedingung ${ci + 1}: <i>${c.text}</i>.<br>Auf welcher Ortslinie liegen diese Punkte?`) }), list);
+      Object.keys(LO).forEach(k => {
+        const bt = el('button', { class: 'opt', html: T(LO[k]) });
+        bt.addEventListener('click', () => {
+          if (locked) return; locked = true;
+          if (k === c.ok) { pts++; bt.classList.add('right'); say(fb, 'ok', 'Richtig! ' + c.sent); }
+          else { bt.classList.add('wrong'); say(fb, 'err', 'Leider falsch. ' + c.sent); }
+          c.draw(b); setTimeout(() => { ci++; askCond(); }, 1300);
+        });
+        list.append(bt);
+      });
+    }
+    function tapPhase() {
+      const found = new Set(); let fin2 = false, wrong = 0;
+      const btn = el('button', { class: 'btn', html: 'Fertig – das sind alle Punkte ✓' });
+      q.append(el('div', { class: 'q', html: T('Der Schatz liegt dort, wo <b>beide</b> Bedingungen stimmen.<br>👆 Tippe im Bild auf <b>alle</b> Lösungspunkte. Gibt es keinen Punkt, tippe gleich auf „Fertig“.') }), btn);
+      btn.addEventListener('click', () => {
+        if (fin2) return; fin2 = true; btn.remove();
+        const all = found.size === sc.sols.length;
+        sc.sols.forEach((s, i) => { if (!found.has(i)) b.dot(s, '', 'mk'); });
+        const p3 = all && wrong <= 1 ? 1 : 0; pts += p3;
+        say(fb, all ? 'ok' : 'err', (all ? '' : 'Es fehlen Punkte (grün). ') + (sc.sols.length === 0 ? 'Es gibt <b>keinen</b> Lösungspunkt: Die Ortslinien schneiden sich nicht.' : `Es gibt <b>${sc.sols.length} Lösungspunkte</b>: die Schnittpunkte der zwei Ortslinien.`) + (wrong > 1 ? ' (Du hast oft daneben getippt.)' : ''));
+        fin(pts);
+      });
+      b.svg.addEventListener('pointerdown', e => {
+        if (fin2) return; const p = b.pos(e);
+        const i = sc.sols.findIndex(s => V.dist(s, p) < .5);
+        if (i < 0) { wrong++; say(fb, 'err', 'Hier stimmen nicht beide Bedingungen. Tippe genau auf einen Schnittpunkt.'); return; }
+        if (found.has(i)) return; found.add(i); b.dot(sc.sols[i], 'S' + SUB[found.size], 'sol'); say(fb, 'ok', `Punkt ${found.size} gefunden.`);
+      });
+    }
+    askCond();
+  } };
+}
+
+/* =====================================================================
+   KONSTRUKTIONEN AM TABLET – mit zufälligen Zahlen (jeder Test ist neu)
+   1 Einheit = 1 cm. Prüfung mit Checker (siehe Zeichen-Engine).
+   ===================================================================== */
+const ALL = ['zirkel', 'gerade', 'strecke', 'senk', 'par', 'punkt', 'radierer'];
+const TRI = ['strecke', 'zirkel', 'winkel', 'gerade', 'senk', 'par', 'punkt', 'radierer'];
+const rotD = (b, ang, side) => { const t = ang * Math.PI / 180; return V.unit(V.add(V.mul(b, Math.cos(t)), V.mul(V.perp(b), side * Math.sin(t)))); };
+const ghost = (b, f) => { const g = S('g', { style: 'opacity:.45' }, b.layer('aux')); const keep = b.layer; f({ seg: (a, c) => S('line', { x1: a.x * U, y1: a.y * U, x2: c.x * U, y2: c.y * U, class: 'thin' }, g), circ: (c, r) => S('circle', { cx: c.x * U, cy: c.y * U, r: r * U, class: 'thin' }, g), line: l => { const a = V.add(l.p, V.mul(l.d, -40)), c = V.add(l.p, V.mul(l.d, 40)); S('line', { x1: a.x * U, y1: a.y * U, x2: c.x * U, y2: c.y * U, class: 'thin' }, g); }, dot: p => S('circle', { cx: p.x * U, cy: p.y * U, r: 10, style: 'fill:#8793a0' }, g) }); };
+
+function mkKreis() {
+  const M = { x: rnd(6, 8), y: 4.5 }, r = pick([2, 2.5, 3, 3.5]);
+  return { tools: ALL, aufgabe: `<b>Konstruiere</b> alle Punkte, die vom Punkt M genau ${cm(r)} entfernt sind.`,
+    given(G) { G.pt('M', M); },
+    check(K) { const c = K.circleAt(M, r); if (c) { K.mark(c, 'k'); return null; } const a = K.circleAt(M); return a ? `Dein Kreis um M hat den Radius ${f1(a.r)} cm. Der Radius soll ${cm(r)} sein.` : 'Zeichne mit dem Zirkel einen Kreis um M. Setze den Finger genau auf M.'; },
+    solve: b => ghost(b, g => g.circ(M, r)),
+    final: `Alle Punkte mit dem Abstand ${cm(r)} von M liegen auf dem <b>Kreis um M mit r = ${cm(r)}</b>.` };
+}
+function mkPar() {
+  const g = Ln({ x: 7, y: 4.6 }, V.ang(rnd(-15, 15))), P = V.add(g.p, V.mul(g.d, -2)), d = pick([1.5, 2, 2.5]);
+  return { tools: ALL, aufgabe: `<b>Konstruiere</b> alle Punkte, die von der Geraden g den Abstand ${cm(d)} haben.`,
+    tipp: 'Senkrechte zu g durch P → Kreis um P → Parallelen durch die Schnittpunkte.',
+    given(G) { G.line('g', g, 6); G.pt('P', P, { x: -.2, y: -.3 }); },
+    check(K) {
+      const p1 = K.lineLike(shift(g, d)), p2 = K.lineLike(shift(g, -d));
+      if (!p1 && !p2) return K.circleAt(P, d) ? 'Zeichne jetzt die Parallelen zu g durch die Schnittpunkte von Kreis und Senkrechte.' : `Beginne mit der Senkrechten zu g durch P. Zeichne dann den Kreis um P mit r = ${cm(d)}.`;
+      if (!p1 || !p2) return 'Eine Parallele hast du. Es gibt aber <b>zwei</b> Parallelen – auf jeder Seite von g eine.';
+      K.mark(p1, 'par'); K.mark(p2, 'par'); return null;
+    },
+    solve: b => ghost(b, x => { x.line(shift(g, d)); x.line(shift(g, -d)); }),
+    final: `Alle Punkte mit dem Abstand ${cm(d)} von g liegen auf <b>zwei Parallelen</b> zu g.` };
+}
+function mkMP() {
+  const gap = pick([3, 4, 5]), g = Ln({ x: 7, y: 2 }, V.ang(rnd(-7, 7))), h = shift(g, gap), P = V.add(g.p, V.mul(g.d, -2.5)), Q = proj(P, h);
+  return { tools: ALL, aufgabe: `Die Geraden g und h sind parallel. Ihr Abstand ist ${cm(gap)}.<br><b>Konstruiere</b> alle Punkte, die von g und von h gleich weit entfernt sind.`,
+    tipp: 'Senkrechte zu g durch P → Schnittpunkt Q mit h → Mittelsenkrechte von PQ.',
+    given(G) { G.line('g', g, 6); G.line('h', h, 6); G.pt('P', P, { x: -.2, y: -.3 }); },
+    check(K) {
+      const mp = K.lineLike(shift(g, gap / 2)); if (mp) { K.mark(mp, 'mp'); return null; }
+      if (!K.lineLike(Ln(P, V.perp(g.d)))) return 'Zeichne zuerst mit dem Geodreieck die <b>Senkrechte</b> zu g durch P.';
+      const r = checkMS(K, P, Q, 'PQ'); if (typeof r === 'string') return r + ' (Q ist der Schnittpunkt der Senkrechten mit h.)';
+      K.mark(r, 'mp'); return null;
+    },
+    solve: b => ghost(b, x => { x.line(Ln(P, V.perp(g.d))); x.line(shift(g, gap / 2)); }),
+    final: `Die <b>Mittelparallele</b> hat von g und von h den Abstand ${cm(gap / 2)}.` };
+}
+function mkMS() {
+  let A, B, L, a;
+  do { A = { x: rnd(3, 4.5), y: rnd(5, 6.5) }; L = pick([5, 5.5, 6, 6.5, 7]); a = rnd(-25, 25); B = V.add(A, V.mul(V.ang(a), L)); } while (!B14.inside(B, 1.2));
+  return { tools: ALL, aufgabe: `<b>Gegeben:</b> die Strecke AB mit ${cm(L)}.<br><b>Konstruiere</b> die Mittelsenkrechte von AB.`,
+    given(G) { G.seg(A, B); G.pt('A', A, { x: -.55, y: .1 }); G.pt('B', B); },
+    check(K) { const r = checkMS(K, A, B); if (typeof r === 'string') return r; K.mark(r, 'ms'); return null; },
+    solve: b => ghost(b, x => { const r = L / 2 + 1; x.circ(A, r); x.circ(B, r); x.line(bisector(A, B)); }),
+    final: 'Die <b>Mittelsenkrechte</b> ist senkrecht zu AB und geht durch die Mitte von AB.' };
+}
+function mkWH() {
+  const ang = pick([50, 60, 70, 80, 100, 110]), rot = rnd(-8, 12), Sx = { x: ang > 90 ? 6.2 : 3, y: 7.3 };
+  const d1 = V.ang(rot), d2 = V.ang(rot + ang), w = V.ang(rot + ang / 2);
+  return { tools: ['zirkel', 'halb', 'gerade', 'strecke', 'punkt', 'radierer'],
+    aufgabe: `<b>Gegeben:</b> ein Winkel mit ${ang}° und dem Scheitelpunkt S.<br><b>Konstruiere</b> die Winkelhalbierende.`,
+    tipp: 'Kreis um S → Schnittpunkte P und Q mit den Schenkeln → Kreise um P und Q (gleicher Radius) → Halbgerade von S durch den Schnittpunkt T.',
+    given(G) { G.ray(Sx, d1); G.ray(Sx, d2); G.pt('S', Sx, { x: -.55, y: .4 }); },
+    check(K) {
+      const cs = K.circlesAt(Sx); if (!cs.length) return 'Beginne mit einem Kreis um S.';
+      const ok = cs.map(c => { const P = V.add(Sx, V.mul(d1, c.r)), Q = V.add(Sx, V.mul(d2, c.r)), a = K.circlesAt(P); return [c, a.map(x => [x, K.circlesAt(Q, x.r)[0]]).find(p => p[1])]; }).find(p => p[1]);
+      if (!ok) return 'Zeichne um die zwei Schnittpunkte (Kreis um S mit den Schenkeln) je einen Kreis mit dem <b>gleichen</b> Radius.';
+      const wl = K.lines().find(o => sameLine(o, Ln(Sx, w)) && (o.k === 'line' || (o.k === 'ray' ? V.dist(o.a, Sx) < TOL && V.dot(o.d, w) > 0 : V.dot(V.sub(V.mid(o.a, o.b), Sx), w) > .5)));
+      if (!wl) return 'Die zwei Kreise schneiden sich im Punkt T. Zeichne die <b>Halbgerade von S durch T</b>.';
+      K.mark(wl, 'wh'); K.mark(ok[0], 'uc2'); K.mark(ok[1][0], 'uc2'); K.mark(ok[1][1], 'uc2'); return null;
+    },
+    solve: b => ghost(b, x => { x.circ(Sx, 3); x.seg(Sx, V.add(Sx, V.mul(w, 12))); }),
+    final: `Die <b>Winkelhalbierende</b> teilt den Winkel in zwei Winkel mit je ${ang / 2}°.` };
+}
+function mkSchatz() {
+  const A = { x: 4, y: 7.6 }, B = { x: 10, y: 7.6 }, C = { x: 4, y: 4.6 }, r = pick([3.5, 4]), h = Math.sqrt(r * r - 9), X = [{ x: 7, y: 4.6 + h }, { x: 7, y: 4.6 - h }];
+  return { tools: ALL, aufgabe: `Ein Schatz ist von A und von B <b>gleich weit</b> entfernt. Vom Punkt C ist er <b>${cm(r)}</b> entfernt.<br>Wo kann der Schatz liegen? <b>Konstruiere</b> und <b>markiere</b> alle möglichen Punkte.`,
+    given(G) { G.seg(A, B); G.pt('A', A, { x: -.55, y: .45 }); G.pt('B', B, { x: .2, y: .45 }); G.pt('C', C, { x: -.55, y: -.2 }); },
+    check(K) {
+      const m = checkMS(K, A, B); if (typeof m === 'string') return 'Ortslinie 1 – gleich weit von A und B: ' + m;
+      const c = K.circleAt(C, r); if (!c) return `Ortslinie 2 – ${cm(r)} von C: Zeichne den Kreis um C mit r = ${cm(r)}.`;
+      const hit = X.filter(p => K.pointAt(p)).length;
+      if (!hit) return 'Beide Ortslinien sind da. Markiere jetzt mit dem Werkzeug <b>Punkt</b> die Schnittpunkte.';
+      if (hit < 2) return 'Es gibt noch einen <b>zweiten</b> Schnittpunkt. Markiere ihn auch.';
+      K.mark(m, 'ms'); K.mark(c, 'k'); X.forEach((p, i) => { K.mark(K.pointAt(p), 'ux2'); K.label(V.add(p, { x: .25, y: -.25 }), 'S' + SUB[i + 1], 'c-acc'); }); return null;
+    },
+    solve: b => ghost(b, x => { x.line(bisector(A, B)); x.circ(C, r); X.forEach(x.dot); }),
+    final: 'Der Schatz liegt auf der Mittelsenkrechten von AB <b>und</b> auf dem Kreis um C: in S₁ oder S₂.' };
+}
+
+/* ---------- Dreiecke ---------- */
+function findAB(K, A, c) { const s = K.segsFrom(A).find(x => Math.abs(V.dist(A, x.end) - c) < TOL); return s ? { seg: s.o, B: s.end } : null; }
+const ABtxt = c => `Zeichne die <b>Strecke AB</b>: Sie beginnt bei A und ist genau ${cm(c)} lang (nach rechts).`;
+function mkSSS() {
+  let a, b0, c0, A0 = { x: 3.3, y: 7.8 }, C;
+  do { c0 = pick([5, 5.5, 6, 6.5, 7]); a = pick([3.5, 4, 4.5, 5, 5.5, 6]); b0 = pick([3.5, 4, 4.5, 5, 5.5, 6]); C = xCC(A0, b0, { x: A0.x + c0, y: A0.y }, a)[1]; }
+  while (a === b0 || a + b0 < c0 + 1.2 || Math.abs(a - b0) > c0 - 1.2 || !C || C.y < .9);
+  return { tools: TRI, W: 14, H: 9.5, aufgabe: `<b>Konstruiere</b> das Dreieck ABC mit a = ${cm(a)}, b = ${cm(b0)} und c = ${cm(c0)}.`,
+    tipp: 'Strecke AB = c → Kreis um A mit r = b → Kreis um B mit r = a → Schnittpunkt C → verbinden.',
+    given(G) { G.pt('A', A0, { x: -.6, y: .45 }); },
+    check(K) {
+      const ab = findAB(K, A0, c0); if (!ab) return ABtxt(c0);
+      const B = ab.B; if (!K.circleAt(A0, b0)) return `Die Seite b ist die Strecke AC. Zeichne den Kreis um A mit r = b = ${cm(b0)}.`;
+      if (!K.circleAt(B, a)) return `Die Seite a ist die Strecke BC. Zeichne den Kreis um B mit r = a = ${cm(a)}.`;
+      const Cx = xCC(A0, b0, B, a).find(p => K.pointAt(p) || (K.seg(A0, p) && K.seg(B, p)));
+      if (!Cx) return 'Die zwei Kreise schneiden sich. Markiere einen Schnittpunkt als Punkt C.';
+      if (!K.seg(A0, Cx) || !K.seg(B, Cx)) return 'Verbinde C mit A und mit B (Werkzeug <b>Strecke</b>).';
+      [ab.seg, K.seg(A0, Cx), K.seg(B, Cx)].forEach(o => K.mark(o, 'res')); K.label(V.add(B, { x: .2, y: .5 }), 'B'); K.label(V.add(Cx, { x: .15, y: -.3 }), 'C'); return null;
+    },
+    solve: b => ghost(b, x => { const B = { x: A0.x + c0, y: A0.y }; x.seg(A0, B); x.circ(A0, b0); x.circ(B, a); x.seg(A0, C); x.seg(B, C); }),
+    final: 'Das Dreieck ist eindeutig (Kongruenzsatz <b>SSS</b>).' };
+}
+function mkSWS() {
+  let c0, al, b0, C, A0 = { x: 3, y: 7.9 };
+  do { c0 = pick([5, 5.5, 6, 6.5, 7]); al = pick([40, 45, 50, 55, 60, 65, 70, 75, 80]); b0 = pick([4, 4.5, 5, 5.5, 6]); C = V.add(A0, V.mul(V.ang(al), b0)); } while (C.y < .9);
+  const B0 = { x: A0.x + c0, y: A0.y }, a = Math.round(V.dist(B0, C) * 10) / 10;
+  return { tools: TRI, W: 14, H: 9.5, aufgabe: `<b>Konstruiere</b> das Dreieck ABC mit c = ${cm(c0)}, α = ${al}° und b = ${cm(b0)}.`,
+    tipp: 'Strecke AB = c → Winkel α bei A (Werkzeug Winkel) → auf dem neuen Schenkel b abtragen (Kreis um A, Punkt C) → B mit C verbinden.',
+    given(G) { G.pt('A', A0, { x: -.6, y: .45 }); },
+    check(K) {
+      const ab = findAB(K, A0, c0); if (!ab) return ABtxt(c0);
+      const u = V.unit(V.sub(ab.B, A0)), cand = [1, -1].map(s => { const d = rotD(u, al, s); return { d, C: V.add(A0, V.mul(d, b0)) }; });
+      const hit = cand.find(x => K.rayFrom(A0, x.d) || K.seg(A0, x.C));
+      if (!hit) { const any = K.lines().find(o => o.k === 'ray' && V.dist(o.a, A0) < TOL); return any && any.arc ? `Dein Winkel bei A ist ${any.arc.ang}°. Er soll α = ${al}° sein.` : `Zeichne bei A den Winkel α = ${al}° (Werkzeug <b>Winkel</b>, Finger auf A).`; }
+      const Cx = hit.C;
+      if (!K.pointAt(Cx) && !K.seg(A0, Cx)) return `Trage auf dem neuen Schenkel b = ${cm(b0)} ab: Kreis um A mit r = ${cm(b0)}, dann den Schnittpunkt als Punkt C markieren.`;
+      if (!K.seg(ab.B, Cx)) return 'Verbinde B mit C (Werkzeug <b>Strecke</b>).';
+      [ab.seg, K.seg(ab.B, Cx)].forEach(o => K.mark(o, 'res')); K.label(V.add(ab.B, { x: .2, y: .5 }), 'B'); K.label(V.add(Cx, { x: .15, y: -.3 }), 'C'); return null;
+    },
+    solve: b => ghost(b, x => { x.seg(A0, B0); x.seg(A0, C); x.seg(B0, C); x.dot(C); }),
+    follow: { q: 'Miss in deiner Konstruktion die Seite a (die Strecke BC).<br><span class="mut">Tipp: Ziehe mit dem Werkzeug Strecke von B nach C – du siehst die Länge.</span>', ans: a, tol: .1, unit: 'cm' },
+    final: 'Gegeben waren zwei Seiten und der Winkel dazwischen: <b>SWS</b>.' };
+}
+function mkWSW() {
+  let c0, al, be, C, A0 = { x: 3, y: 7.9 };
+  do { c0 = pick([5, 5.5, 6, 6.5, 7]); al = pick([35, 40, 45, 50, 55, 60, 65, 70]); be = pick([35, 40, 45, 50, 55, 60, 65, 70]); C = xLL(Ln(A0, V.ang(al)), Ln({ x: A0.x + c0, y: A0.y }, V.ang(180 - be))); } while (al === be || C.y < 1.2 || C.y > 5.5);
+  const ga = 180 - al - be;
+  return { tools: TRI, W: 14, H: 9.5, aufgabe: `<b>Konstruiere</b> das Dreieck ABC mit c = ${cm(c0)}, α = ${al}° und β = ${be}°.`,
+    tipp: 'Strecke AB = c → Winkel α bei A → Winkel β bei B (auf der gleichen Seite) → Schnittpunkt C markieren.',
+    given(G) { G.pt('A', A0, { x: -.6, y: .45 }); },
+    check(K) {
+      const ab = findAB(K, A0, c0); if (!ab) return ABtxt(c0);
+      const B = ab.B, u = V.unit(V.sub(B, A0));
+      const cand = [1, -1].map(s => { const dA = rotD(u, al, s), dB = rotD(V.mul(u, -1), be, -s); return { dA, dB, C: xLL(Ln(A0, dA), Ln(B, dB)) }; });
+      const hA = cand.filter(x => K.rayFrom(A0, x.dA));
+      if (!hA.length) return `Zeichne bei A den Winkel α = ${al}° (Werkzeug <b>Winkel</b>, Finger auf A).`;
+      const h = hA.find(x => K.rayFrom(B, x.dB));
+      if (!h) return `Zeichne bei B den Winkel β = ${be}° – auf der <b>gleichen Seite</b> von AB wie α (Finger auf B).`;
+      if (!K.pointAt(h.C) && !(K.seg(A0, h.C) && K.seg(B, h.C))) return 'Die zwei Schenkel schneiden sich. Markiere den Schnittpunkt als Punkt C.';
+      K.mark(ab.seg, 'res'); K.label(V.add(B, { x: .2, y: .5 }), 'B'); K.label(V.add(h.C, { x: .15, y: -.3 }), 'C'); return null;
+    },
+    solve: b => ghost(b, x => { const B = { x: A0.x + c0, y: A0.y }; x.seg(A0, B); x.seg(A0, C); x.seg(B, C); x.dot(C); }),
+    follow: { q: 'Wie groß ist der Winkel γ? (Tipp: Winkelsumme im Dreieck = 180°)', ans: ga, tol: 0, unit: '°' },
+    final: 'Gegeben waren eine Seite und die zwei Winkel an dieser Seite: <b>WSW</b>.' };
+}
+function mkHC() {
+  const A0 = { x: 3, y: 7.6 }, c0 = pick([5, 6, 7]), hc = pick([2.5, 3, 3.5]), b0 = hc + pick([1, 1.5, 2]);
+  return { tools: TRI, W: 14, H: 9.5, aufgabe: `<b>Konstruiere</b> ein Dreieck ABC mit c = ${cm(c0)}, h<sub>c</sub> = ${cm(hc)} und b = ${cm(b0)}.<br><span class="mut">(h<sub>c</sub> ist die Höhe: der Abstand von C zur Geraden AB.)</span>`,
+    tipp: 'Strecke AB → Senkrechte zu AB durch A → Kreis um A mit r = h꜀ → Parallele zu AB durch den Schnittpunkt → Kreis um A mit r = b → C markieren → verbinden.',
+    given(G) { G.pt('A', A0, { x: -.6, y: .45 }); },
+    check(K) {
+      const ab = findAB(K, A0, c0); if (!ab) return ABtxt(c0);
+      const B = ab.B, g = LnPP(A0, B), pars = [hc, -hc].map(s => [s, K.lineLike(shift(g, s))]).filter(x => x[1]);
+      if (!pars.length) return `C hat den Abstand ${cm(hc)} von AB. Zeichne die <b>Parallele</b> zu AB im Abstand ${cm(hc)} (Senkrechte, Kreis, Parallele).`;
+      if (!K.circleAt(A0, b0)) return `Zeichne den Kreis um A mit r = b = ${cm(b0)}.`;
+      let C = null; for (const [s] of pars) for (const p of xLC(shift(g, s), A0, b0)) if (!C && (K.pointAt(p) || (K.seg(A0, p) && K.seg(B, p)))) C = p;
+      if (!C) return 'Der Kreis schneidet die Parallele. Markiere einen Schnittpunkt als Punkt C.';
+      if (!K.seg(A0, C) || !K.seg(B, C)) return 'Verbinde C mit A und mit B (Werkzeug <b>Strecke</b>).';
+      [ab.seg, K.seg(A0, C), K.seg(B, C)].forEach(o => K.mark(o, 'res')); pars.forEach(x => K.mark(x[1], 'par'));
+      K.label(V.add(B, { x: .2, y: .5 }), 'B'); K.label(V.add(C, { x: .15, y: -.3 }), 'C'); return null;
+    },
+    solve: b => ghost(b, x => { const B = { x: A0.x + c0, y: A0.y }, g = LnPP(A0, B); x.seg(A0, B); x.line(shift(g, -hc)); x.circ(A0, b0); xLC(shift(g, -hc), A0, b0).forEach(p => { x.dot(p); x.seg(A0, p); x.seg(B, p); }); }),
+    final: 'C liegt auf der Parallelen <b>und</b> auf dem Kreis um A. Es gibt zwei Schnittpunkte – also zwei mögliche Dreiecke.' };
+}
+function mkHoehe() {
+  let A, B, C;
+  do { A = { x: rnd(2, 3.5), y: rnd(6.8, 7.8) }; B = V.add(A, V.mul(V.ang(rnd(-12, 12)), rnd(7, 9))); C = V.add(A, V.add(V.mul(V.sub(B, A), rnd(.25, .75)), V.mul(V.perp(V.unit(V.sub(B, A))), -rnd(3.5, 5.5)))); } while (!B14.inside(B, 1) || !B14.inside(C, .8));
+  const g = LnPP(A, B), F = proj(C, g), hc = Math.round(V.dist(C, F) * 10) / 10;
+  return { tools: ALL, aufgabe: '<b>Gegeben:</b> das Dreieck ABC.<br><b>Zeichne</b> die Höhe h<sub>c</sub> ein: die Senkrechte zu AB durch C. <b>Markiere</b> den Fußpunkt F auf AB.',
+    given(G) { G.seg(A, B); G.seg(B, C); G.seg(C, A); G.pt('A', A, { x: -.55, y: .45 }); G.pt('B', B, { x: .2, y: .45 }); G.pt('C', C, { x: .1, y: -.3 }); },
+    check(K) {
+      const s = K.lineLike(Ln(C, V.perp(g.d)), ['line', 'seg', 'ray']);
+      if (!s) return 'Wähle das Werkzeug <b>Senkrechte</b>: Tippe zuerst auf die Seite AB, dann auf den Punkt C.';
+      if (!K.pointAt(F)) return 'Die Senkrechte schneidet AB im Fußpunkt F. Markiere F mit dem Werkzeug <b>Punkt</b>.';
+      K.mark(s, 'ms'); K.label(V.add(F, { x: .2, y: .5 }), 'F', 'c-acc'); return null;
+    },
+    solve: b => ghost(b, x => { x.seg(C, F); x.dot(F); }),
+    follow: { q: 'Miss die Höhe h<sub>c</sub> (die Strecke von C bis F).<br><span class="mut">Tipp: Werkzeug Strecke von C nach F.</span>', ans: hc, tol: .1, unit: 'cm' },
+    final: 'Die Höhe h<sub>c</sub> steht <b>senkrecht</b> auf AB und geht durch C.' };
+}
+
+/* ---------- Schatzsuche-Szenarien (für huntItem) ---------- */
+function scMS(force) {
+  const A = { x: rnd(2.5, 6), y: rnd(2.5, 6.5) }, B = V.add(A, V.mul(V.ang(rnd(-35, 35)), rnd(4, 6.5))), C = { x: rnd(3, 11), y: rnd(2.5, 6.5) }, r = pick([2, 2.5, 3]);
+  const m = bisector(A, B), d = dLine(C, m), two = force || Math.random() < .8;
+  if (!B14.inside(B, .8) || V.dist(C, A) < 1.2 || V.dist(C, B) < 1.2 || d < .4) return null;
+  if (two ? d > r - .7 : (d < r + .6 || d > r + 2)) return null;
+  const sols = xLC(m, C, r); if (!sols.every(p => B14.inside(p)) || !apart(sols)) return null;
+  return { A, B, C, r, m, sols,
+    story: `🏴‍☠️ <b>Wo liegt der Schatz?</b><br>Der Schatz ist von A und B gleich weit entfernt. Er hat den Abstand ${cm(r)} von C.`,
+    draw(b) { b.dot(A, 'A'); b.dot(B, 'B'); b.dot(C, 'C'); },
+    conds: [{ text: 'gleich weit entfernt von A und B', ok: 'ms', draw: b => b.line(m, 'ms', 'loc', true), sent: 'Alle Punkte, die von A und B gleich weit entfernt sind, liegen auf der Mittelsenkrechten von AB.' },
+    { text: `Abstand ${cm(r)} von C`, ok: 'kreis', draw: b => b.circle(C, r, 'k', 'loc', true), sent: `Alle Punkte mit dem Abstand ${cm(r)} von C liegen auf dem Kreis um C mit r = ${cm(r)}.` }] };
+}
+function scWH() {
+  const Sx = { x: 7, y: 4.5 }, t = rnd(0, 40), g = Ln(Sx, V.ang(t)), h = Ln(Sx, V.ang(t + rnd(50, 80))), r = pick([2, 2.5, 3]);
+  const w1 = V.unit(V.add(g.d, h.d)), w2 = V.unit(V.sub(g.d, h.d)), sols = [1, -1].flatMap(k => [V.add(Sx, V.mul(w1, k * r)), V.add(Sx, V.mul(w2, k * r))]);
+  return { sols, story: `🏴‍☠️ <b>Wo liegt der Schatz?</b><br>Der Schatz hat den gleichen Abstand von den Geraden g und h. Er hat den Abstand ${cm(r)} von S.`,
+    draw(b) { b.line(g); b.line(h); lineLabel(b, g, 'g', 5.5); lineLabel(b, h, 'h', 3.6); b.dot(Sx, 'S', '', { x: .35, y: .1 }); },
+    conds: [{ text: 'gleicher Abstand von g und h', ok: 'wh', draw: b => { b.line(Ln(Sx, w1), 'wh', 'loc', true); b.line(Ln(Sx, w2), 'wh', 'loc', true); }, sent: 'g und h schneiden sich. Alle Punkte mit dem gleichen Abstand von g und h liegen auf den zwei Winkelhalbierenden.' },
+    { text: `Abstand ${cm(r)} von S`, ok: 'kreis', draw: b => b.circle(Sx, r, 'k', 'loc', true), sent: `Alle Punkte mit dem Abstand ${cm(r)} von S liegen auf dem Kreis um S mit r = ${cm(r)}.` }] };
+}
+function scMP() {
+  const phi = rnd(-8, 8), gap = pick([2, 3]), g = Ln({ x: 7, y: rnd(2.6, 3.2) }, V.ang(phi)), h = shift(g, gap), m = shift(g, gap / 2), k = Ln({ x: rnd(5.5, 8.5), y: 4.5 }, V.ang(phi + rnd(55, 85))), d = pick([1, 1.5, 2]);
+  const sols = [xLL(m, shift(k, d)), xLL(m, shift(k, -d))];
+  return { sols, story: `🏴‍☠️ <b>Wo liegt der Schatz?</b><br>Die Geraden g und h sind parallel. Der Schatz hat den gleichen Abstand von g und h. Er hat den Abstand ${cm(d)} von der Geraden k.`,
+    draw(b) { b.line(g); b.line(h); b.line(k); lineLabel(b, g, 'g', 6); lineLabel(b, h, 'h', 6); lineLabel(b, k, 'k', 3.3); },
+    conds: [{ text: 'gleicher Abstand von g und h (parallel)', ok: 'mp', draw: b => b.line(m, 'mp', 'loc', true), sent: 'g und h sind parallel. Alle Punkte mit dem gleichen Abstand von g und h liegen auf der Mittelparallelen.' },
+    { text: `Abstand ${cm(d)} von k`, ok: 'par', draw: b => { b.line(shift(k, d), 'par', 'loc', true); b.line(shift(k, -d), 'par', 'loc', true); }, sent: `Alle Punkte mit dem Abstand ${cm(d)} von k liegen auf zwei Parallelen zu k.` }] };
+}
+function scKK() {
+  const r1 = pick([2, 2.5, 3, 3.5]), r2 = pick([2, 2.5, 3]), two = Math.random() < .75, D = two ? rnd(Math.abs(r1 - r2) + .8, r1 + r2 - .7) : rnd(r1 + r2 + .5, r1 + r2 + 1.5);
+  const A = { x: rnd(3.5, 6), y: rnd(3.5, 5.5) }, B = V.add(A, V.mul(V.ang(rnd(-25, 25)), D));
+  if (D < 2 || !B14.inside(B, .8)) return null; const sols = xCC(A, r1, B, r2); if (!sols.every(p => B14.inside(p)) || !apart(sols)) return null;
+  return { sols, story: `🏴‍☠️ <b>Wo liegt der Schatz?</b><br>Der Schatz hat den Abstand ${cm(r1)} von A. Er hat den Abstand ${cm(r2)} von B.`,
+    draw(b) { b.dot(A, 'A', '', { x: -.5, y: -.2 }); b.dot(B, 'B'); },
+    conds: [{ text: `Abstand ${cm(r1)} von A`, ok: 'kreis', draw: b => b.circle(A, r1, 'k', 'loc', true), sent: `Alle Punkte mit dem Abstand ${cm(r1)} von A liegen auf dem Kreis um A mit r = ${cm(r1)}.` },
+    { text: `Abstand ${cm(r2)} von B`, ok: 'kreis', draw: b => b.circle(B, r2, 'k', 'loc', true), sent: `Alle Punkte mit dem Abstand ${cm(r2)} von B liegen auf dem Kreis um B mit r = ${cm(r2)}.` }] };
+}
+function scPK() {
+  const g = Ln({ x: 7, y: rnd(4.2, 5.4) }, V.ang(rnd(-10, 10))), e = rnd(.4, 3.2), A = V.add(V.add(g.p, V.mul(g.d, rnd(-2, 2))), V.mul(V.perp(g.d), -e)), d = pick([1, 1.5]), r = pick([2, 2.5, 3]);
+  if (Math.abs(e + d - r) < .6 || Math.abs(Math.abs(e - d) - r) < .6 || !B14.inside(A, 1)) return null;
+  const sols = [...xLC(shift(g, d), A, r), ...xLC(shift(g, -d), A, r)]; if (!sols.every(p => B14.inside(p)) || !apart(sols)) return null;
+  return { sols, story: `🏴‍☠️ <b>Wo liegt der Schatz?</b><br>Der Schatz hat den Abstand ${cm(d)} von der Geraden g. Er hat den Abstand ${cm(r)} von A.`,
+    draw(b) { b.line(g); lineLabel(b, g, 'g', 6); b.dot(A, 'A'); },
+    conds: [{ text: `Abstand ${cm(d)} von g`, ok: 'par', draw: b => { b.line(shift(g, d), 'par', 'loc', true); b.line(shift(g, -d), 'par', 'loc', true); }, sent: `Alle Punkte mit dem Abstand ${cm(d)} von g liegen auf zwei Parallelen zu g.` },
+    { text: `Abstand ${cm(r)} von A`, ok: 'kreis', draw: b => b.circle(A, r, 'k', 'loc', true), sent: `Alle Punkte mit dem Abstand ${cm(r)} von A liegen auf dem Kreis um A mit r = ${cm(r)}.` }] };
+}
+
+/* ---------- Kandidaten-Punkte für „Punkte auswählen“ ---------- */
+function candCircle() {
+  const M = { x: 7, y: 4.5 }, r = pick([2, 2.5, 3]), ok = shuffle([0, 50, 110, 160, 215, 290]).slice(0, 3).map(a => V.add(M, V.mul(V.ang(a + rnd(-10, 10)), r)));
+  const bad = shuffle([30, 80, 135, 190, 250, 330]).slice(0, 3).map((a, i) => V.add(M, V.mul(V.ang(a), r + (i % 2 ? .7 : -.7))));
+  return { q: `<b>Wähle</b> alle Punkte aus, die vom Punkt M genau ${cm(r)} entfernt sind.`, given: G => G.pt('M', M),
+    cands: shuffle([...ok.map(p => ({ p, ok: true })), ...bad.map(p => ({ p }))]), reveal: b => b.circle(M, r, 'k', 'loc', true), why: `Die richtigen Punkte liegen auf dem Kreis um M mit r = ${cm(r)}.` };
+}
+function candPar() {
+  const g = Ln({ x: 7, y: 4.5 }, V.ang(rnd(-10, 10))), d = pick([1.5, 2]), ts = shuffle([-5, -3, -1, 1, 3, 5]);
+  const cands = ts.map((t, i) => { const s = i % 2 ? 1 : -1, off = i < 3 ? d : d + (i === 3 ? .7 : -.6); return { p: V.add(V.add(g.p, V.mul(g.d, t)), V.mul(V.perp(g.d), s * off)), ok: i < 3 }; });
+  return { q: `<b>Wähle</b> alle Punkte aus, die von der Geraden g den Abstand ${cm(d)} haben.`, given: G => G.line('g', g, 6),
+    cands: shuffle(cands), reveal: b => { b.line(shift(g, d), 'par', 'loc', true); b.line(shift(g, -d), 'par', 'loc', true); }, why: `Die richtigen Punkte liegen auf den zwei Parallelen zu g im Abstand ${cm(d)}.` };
+}
+function candMS() {
+  const A = { x: 4.5, y: 5.5 }, B = V.add(A, V.mul(V.ang(rnd(5, 25)), 5)), m = bisector(A, B);
+  const ts = shuffle([-3.2, -1.8, 1.6, 3]).slice(0, 3), ok = ts.map(t => V.add(m.p, V.mul(m.d, t)));
+  const bad = [-2.5, .9, 2.4].map((t, i) => V.add(V.add(m.p, V.mul(m.d, t)), V.mul(V.unit(V.sub(B, A)), i % 2 ? .8 : -.9)));
+  return { q: '<b>Wähle</b> alle Punkte aus, die von A und von B <b>gleich weit</b> entfernt sind.', given: G => { G.pt('A', A, { x: -.55, y: .2 }); G.pt('B', B); },
+    cands: shuffle([...ok.map(p => ({ p, ok: true })), ...bad.map(p => ({ p }))]).filter(c => B14.inside(c.p, .4)), reveal: b => b.line(m, 'ms', 'loc', true), why: 'Die richtigen Punkte liegen auf der Mittelsenkrechten von AB.' };
+}
+
+/* =====================================================================
+   DIE KOMPETENZEN (8 Themen)
+   je Thema: Erklärung (learn), Test (items), Heft-Aufgabe mit Foto (heft)
+   Seitenangaben: Buch = Lehrbuch Kap. II, AH = Arbeitsheft K07 Geometrie
+   ===================================================================== */
+const merk = (t, h) => `<div class="merk"><b class="t">📌 ${t}</b>${h}</div>`;
+const en = s => ` <span class="en">${s}</span>`;
+const words = list => '<div class="words">' + list.map(([a, w, e]) => `<span class="wd"><b class="art-${a}">${a}</b> ${w}<i>${e}</i></span>`).join('') + '</div>';
+function figBox(W, H, draw, cap) { const d = el('figure', { class: 'fig' }); const b = Board(d, W, H); draw(b); if (cap) d.append(el('figcaption', { html: T(cap) })); return d; }
+function L(host, ...parts) { parts.forEach(p => host.append(typeof p === 'string' ? el('div', { class: 'card lcard', html: T(p) }) : p)); }
+const grid2 = (...k) => el('div', { class: 'lgrid' }, ...k);
+const ocard = (title, f, txt) => { const c = el('div', { class: 'card lcard' }, el('h3', title)); c.append(f); c.append(el('div', { html: T(txt) })); return c; };
+const MS_STEPS = ['Ich stelle den Zirkel ein. Der Radius ist größer als die Hälfte von AB.', 'Ich zeichne einen Kreis um A.', 'Ich zeichne mit dem gleichen Radius einen Kreis um B.', 'Die zwei Kreise schneiden sich in zwei Punkten.', 'Ich zeichne die Gerade durch die zwei Schnittpunkte.'];
+const WH_STEPS = ['Ich zeichne einen Kreis um den Scheitelpunkt S.', 'Der Kreis schneidet die Schenkel in den Punkten P und Q.', 'Ich zeichne um P und um Q je einen Kreis mit dem gleichen Radius.', 'Diese zwei Kreise schneiden sich im Punkt T.', 'Ich zeichne die Halbgerade von S durch T.'];
+
+/* kleine Standardfiguren */
+const F = {
+  kreis: b => { const M = { x: 3.5, y: 2.3 }; b.circle(M, 1.6, 'k'); b.seg(M, V.add(M, V.mul(V.ang(25), 1.6)), 'thin'); b.dot(M, 'M', '', { x: -.55, y: .2 }); b.text({ x: 4.2, y: 2 }, 'r', 'c-k'); },
+  par: b => { const g = Ln({ x: 3.5, y: 2.3 }, { x: 1, y: 0 }); b.line(g); b.line(shift(g, -1.2), 'par'); b.line(shift(g, 1.2), 'par'); b.seg({ x: 2, y: 1.1 }, { x: 2, y: 3.5 }, 'thin'); b.text({ x: 2.15, y: 1.85 }, 'd', 'c-par'); b.text({ x: 2.15, y: 3.1 }, 'd', 'c-par'); b.text({ x: 6.2, y: 2.15 }, 'g'); },
+  mp: b => { const g = Ln({ x: 3.5, y: .9 }, { x: 1, y: 0 }); b.line(g); b.line(shift(g, 2.8)); b.line(shift(g, 1.4), 'mp'); b.text({ x: 6.3, y: .75 }, 'g'); b.text({ x: 6.3, y: 3.55 }, 'h'); b.text({ x: 6.2, y: 2.15 }, 'm', 'c-mp'); b.seg({ x: 2, y: .9 }, { x: 2, y: 3.7 }, 'thin'); },
+  ms: b => { const A = { x: 1.5, y: 3 }, B = { x: 5.5, y: 2.2 }, m = bisector(A, B), P = V.add(m.p, V.mul(m.d, -1.6)); b.seg(A, B); b.line(m, 'ms'); b.rightAngle(m.p, m.d, V.sub(B, A)); b.seg(A, P, 'aux'); b.seg(B, P, 'aux'); b.dot(A, 'A', '', { x: -.5, y: .3 }); b.dot(B, 'B'); b.dot(P, 'P', '', { x: .2, y: 0 }); b.dot(m.p, ''); },
+  wh: b => { const Sx = { x: 1.6, y: 3.7 }, w = Ln(Sx, V.ang(27)), P = V.add(Sx, V.mul(w.d, 4)); b.ray(Sx, V.ang(0)); b.ray(Sx, V.ang(54)); b.line(w, 'wh'); const g1 = Ln(Sx, V.ang(0)), g2 = Ln(Sx, V.ang(54)); [g1, g2].forEach(l => { const Fp = proj(P, l); b.seg(P, Fp, 'aux'); b.rightAngle(Fp, V.sub(P, Fp), l.d); }); b.dot(Sx, 'S', '', { x: -.55, y: .1 }); b.dot(P, 'P'); b.text({ x: 6.3, y: 1.4 }, 'w', 'c-wh'); },
+  tri: b => { const A = { x: 1.2, y: 4.2 }, B = { x: 8.2, y: 4.2 }, C = { x: 5.6, y: .9 }; b.poly([A, B, C]); b.dot(A, 'A', '', { x: -.55, y: .35 }); b.dot(B, 'B', '', { x: .2, y: .35 }); b.dot(C, 'C', '', { x: -.15, y: -.25 }); b.text({ x: 4.5, y: 4.75 }, 'c', 'c-ms'); b.text({ x: 7.05, y: 2.4 }, 'a', 'c-ms'); b.text({ x: 3, y: 2.4 }, 'b', 'c-ms'); b.text({ x: 2.05, y: 3.95 }, 'α', 'c-k'); b.text({ x: 7.05, y: 3.95 }, 'β', 'c-k'); b.text({ x: 5.45, y: 1.8 }, 'γ', 'c-k'); const Fp = { x: 5.6, y: 4.2 }; b.seg(C, Fp, 'aux'); b.rightAngle(Fp, { x: 0, y: -1 }, { x: 1, y: 0 }); b.text({ x: 5.75, y: 3.2 }, 'h<tspan dy="8" font-size="24">c</tspan>', 'c-acc'); }
+};
+
+const TOPICS = [
+/* ------------------------------------------------------------------ T1 */
+{ id: 'T1', short: 'Ortslinien beschreiben', icon: '🔍', ref: 300,
+  kann: 'Ich kann Ortslinien als Linien aus Punkten mit gleichem Abstand beschreiben: Kreis, Parallelenpaar, Mittelparallele, Mittelsenkrechte, Winkelhalbierende.',
+  buch: 'S. 35, 37, 41; Rückblick S. 56', ah: 'S. 20 Nr. 3; S. 22 Nr. 3',
+  learn(h) {
+    L(h, '<h3>Was ist eine Ortslinie?</h3>Eine <b>Ortslinie</b> ist eine Linie. <b>Alle Punkte</b> auf dieser Linie haben die <b>gleiche Eigenschaft</b>. Meistens ist die Eigenschaft ein <b>Abstand</b>.' + en('A locus is a line of all points that have the same property – usually the same distance.') +
+      merk('Satzbaustein', 'Alle Punkte, die <i>(Eigenschaft)</i>, liegen auf <i>(Ortslinie)</i>.<br>Beispiel: Alle Punkte, die von M den Abstand 2 cm haben, liegen auf dem Kreis um M mit r = 2 cm.'));
+    h.append(grid2(
+      ocard('1 · Kreis', figBox(7, 4.6, F.kreis), '<b>Gesucht:</b> alle Punkte mit dem Abstand r von einem Punkt M.<br><b>Ergebnis:</b> der <b>Kreis um M mit dem Radius r</b>.'),
+      ocard('2 · Parallelenpaar', figBox(7, 4.6, F.par), '<b>Gesucht:</b> alle Punkte mit dem Abstand d von einer Geraden g.<br><b>Ergebnis:</b> <b>zwei Parallelen</b> zu g im Abstand d – eine auf jeder Seite.'),
+      ocard('3 · Mittelparallele', figBox(7, 4.6, F.mp), '<b>Gesucht:</b> alle Punkte, die von zwei <b>parallelen</b> Geraden g und h gleich weit entfernt sind.<br><b>Ergebnis:</b> die <b>Mittelparallele</b> m genau in der Mitte.'),
+      ocard('4 · Mittelsenkrechte', figBox(7, 4.6, F.ms), '<b>Gesucht:</b> alle Punkte, die von zwei Punkten A und B gleich weit entfernt sind.<br><b>Ergebnis:</b> die <b>Mittelsenkrechte</b> von AB. Für jeden Punkt P darauf gilt: PA = PB.'),
+      ocard('5 · Winkelhalbierende', figBox(7, 4.6, F.wh), '<b>Gesucht:</b> alle Punkte, die von den zwei Schenkeln eines Winkels gleich weit entfernt sind.<br><b>Ergebnis:</b> die <b>Winkelhalbierende</b> w. Schneiden sich zwei Geraden, gibt es <b>zwei</b> Winkelhalbierende.')));
+    L(h, '<h3>Wichtige Wörter</h3>' + words([['die', 'Ortslinie', 'locus'], ['der', 'Abstand', 'distance'], ['der', 'Kreis', 'circle'], ['der', 'Radius', 'radius'], ['die', 'Parallele', 'parallel line'], ['die', 'Mittelparallele', 'mid-parallel'], ['die', 'Mittelsenkrechte', 'perpendicular bisector'], ['die', 'Winkelhalbierende', 'angle bisector'], ['der', 'Schenkel', 'arm of an angle'], ['der', 'Scheitelpunkt', 'vertex']]) +
+      merk('Abstand', 'Den Abstand von einem Punkt zu einer Geraden misst man immer <b>senkrecht</b> (mit dem Geodreieck).'));
+  },
+  items() {
+    const pool = shuffle([
+      ['Alle Punkte, die vom Punkt P den Abstand 3&nbsp;cm haben, liegen auf …', 'dem Kreis um P mit r = 3 cm', ['einer Geraden durch P', 'zwei Parallelen', 'der Mittelsenkrechten']],
+      ['Alle Punkte, die von der Geraden g den Abstand 2&nbsp;cm haben, liegen auf …', 'zwei Parallelen zu g im Abstand 2 cm', ['einer Parallelen zu g', 'einem Kreis mit r = 2 cm', 'der Winkelhalbierenden']],
+      ['Die Geraden g und h sind parallel. Alle Punkte, die von g und h gleich weit entfernt sind, liegen auf …', 'der Mittelparallelen von g und h', ['den zwei Winkelhalbierenden', 'einem Kreis', 'der Geraden g']],
+      ['Alle Punkte, die von A und B gleich weit entfernt sind, liegen auf …', 'der Mittelsenkrechten von AB', ['der Strecke AB', 'einem Kreis um A', 'der Mittelparallelen']],
+      ['Alle Punkte, die von den zwei Schenkeln eines Winkels gleich weit entfernt sind, liegen auf …', 'der Winkelhalbierenden', ['der Mittelsenkrechten', 'einem Kreis um den Scheitelpunkt', 'einer Parallelen zu einem Schenkel']],
+      ['Die Geraden g und h schneiden sich. Alle Punkte mit dem gleichen Abstand von g und h liegen auf …', 'den zwei Winkelhalbierenden', ['der Mittelparallelen', 'nur einer Winkelhalbierenden', 'einem Kreis um den Schnittpunkt']]
+    ]);
+    const gaps = pick([
+      ['<b>Ergänze</b> die Sätze zur Mittelsenkrechten.', ['Alle Punkte auf der Mittelsenkrechten von AB haben von A und B den gleichen ', { a: 'Abstand', o: ['Abstand', 'Winkel', 'Radius'] }, '. Die Mittelsenkrechte ist ', { a: 'senkrecht', o: ['senkrecht', 'parallel', 'schräg'] }, ' zu AB und geht durch die ', { a: 'Mitte', o: ['Mitte', 'Ecke', 'Gerade'] }, ' von AB.']],
+      ['<b>Ergänze</b> die Sätze zur Winkelhalbierenden.', ['Alle Punkte auf der Winkelhalbierenden haben von den zwei ', { a: 'Schenkeln', o: ['Schenkeln', 'Punkten', 'Kreisen'] }, ' den gleichen Abstand. Die Winkelhalbierende teilt den Winkel in zwei ', { a: 'gleich große', o: ['gleich große', 'rechte', 'verschiedene'] }, ' Winkel. Sie beginnt im ', { a: 'Scheitelpunkt', o: ['Scheitelpunkt', 'Mittelpunkt', 'Schnittpunkt der Kreise'] }, '.']]
+    ]);
+    const c = pick([candCircle, candPar, candMS])();
+    return [mcItem('a', pool[0][0], pool[0][1], pool[0][2]), mcItem('b', pool[1][0], pool[1][1], pool[1][2]), pickItem('c', c.q, c), gapItem('d', gaps[0], gaps[1]), sketchItem('e', mkKreis())];
+  },
+  heft: { aufgabe: 'Lege im Heft eine Übersicht <b>„Ortslinien“</b> an. Zeichne zu jeder der <b>5 Ortslinien</b> eine kleine, saubere Skizze (mit Zirkel und Geodreieck). Schreibe zu jeder Skizze einen Satz: <i>Alle Punkte, die …, liegen auf …</i>',
+    checks: ['Ich habe 5 Skizzen gezeichnet.', 'Zu jeder Skizze gibt es einen <b>ganzen Satz</b>.', 'Die Punkte und Linien sind <b>beschriftet</b>.'] } },
+
+/* ------------------------------------------------------------------ T2 */
+{ id: 'T2', short: 'Kreis, Parallelenpaar, Mittelparallele', icon: '⭕', ref: 480,
+  kann: 'Ich kann Kreis, Parallelenpaar und Mittelparallele mit Zirkel und Geodreieck exakt zeichnen.',
+  buch: 'S. 35, 37', ah: 'S. 20 Nr. 1–3; S. 26 Nr. 1c',
+  learn(h) {
+    const g = Ln({ x: 6, y: 3.6 }, V.ang(-6)), P = V.add(g.p, V.mul(g.d, -2.5)), n = V.perp(g.d);
+    L(h, '<h3>Parallelenpaar: alle Punkte mit dem Abstand d von g</h3>' + en('Pair of parallel lines at distance d from g.'));
+    h.append(grid2(figBox(12, 7.2, b => { b.line(g); lineLabel(b, g, 'g', 5); b.line(Ln(P, n), 'thin'); b.rightAngle(P, n, g.d); b.circle(P, 2, 'k'); [2, -2].forEach((s, i) => { const Q = V.add(P, V.mul(n, s)); b.dot(Q, 'Q' + SUB[i + 1], 'sol', { x: .2, y: i ? -.2 : .5 }); b.line(shift(g, s), 'par'); }); b.dot(P, 'P', '', { x: -.55, y: .45 }); }, 'Beispiel: d = 2 cm'),
+      el('div', { class: 'card lcard', html: T('<ol class="instr"><li>Markiere einen Punkt P auf g.</li><li>Zeichne mit dem Geodreieck die <b>Senkrechte</b> zu g durch P.</li><li>Zeichne einen <b>Kreis um P</b> mit r = d. Er schneidet die Senkrechte in Q₁ und Q₂.<br><span class="mut">(Oder: Miss d mit dem Geodreieck auf der Senkrechten ab.)</span></li><li>Zeichne die <b>Parallelen</b> zu g durch Q₁ und durch Q₂.</li></ol>' + merk('Merke', 'Es gibt immer <b>zwei</b> Parallelen – eine auf jeder Seite von g.')) })));
+    const g2 = Ln({ x: 6, y: 1.2 }, V.ang(4)), h2 = shift(g2, 4), P2 = V.add(g2.p, V.mul(g2.d, -3)), Q2 = proj(P2, h2);
+    L(h, '<h3>Mittelparallele: gleich weit von g und h (g ∥ h)</h3>');
+    h.append(grid2(figBox(12, 6.4, b => { b.line(g2); b.line(h2); lineLabel(b, g2, 'g', 5); lineLabel(b, h2, 'h', 5); b.line(Ln(P2, V.perp(g2.d)), 'thin'); b.circle(P2, 2.6, 'uc'); b.circle(Q2, 2.6, 'uc'); b.line(shift(g2, 2), 'mp'); lineLabel(b, shift(g2, 2), 'm', 5, 'c-mp'); b.dot(P2, 'P', '', { x: -.55, y: -.1 }); b.dot(Q2, 'Q', '', { x: -.55, y: .5 }); }, 'Abstand von g und h: 4 cm → m hat von beiden 2 cm Abstand.'),
+      el('div', { class: 'card lcard', html: T('<ol class="instr"><li>Zeichne eine <b>Senkrechte</b> zu g durch einen Punkt P auf g. Sie schneidet h im Punkt Q.</li><li><b>Konstruiere</b> die Mittelsenkrechte von PQ (zwei Kreise mit gleichem Radius, Gerade durch die Schnittpunkte).<br><span class="mut">(Oder: Miss die Hälfte von PQ ab und zeichne die Parallele.)</span></li><li>Das ist die <b>Mittelparallele</b> m.</li></ol>' + merk('Merke', 'Die Mittelparallele liegt <b>genau in der Mitte</b>: Abstand zu g = Abstand zu h = halber Abstand von g und h.')) })));
+    L(h, merk('Genau zeichnen', 'Spitzer Bleistift · Zirkel genau einstellen (auf 1 mm) · Hilfslinien dünn zeichnen und <b>nicht</b> wegradieren · Ergebnis farbig nachzeichnen und beschriften.'));
+  },
+  items() {
+    const gap = pick([3, 4, 5, 6, 7, 9]);
+    return [numItem('a', `Die Geraden g und h sind parallel. Ihr Abstand ist ${cm(gap)}. Welchen Abstand hat die Mittelparallele von h?`, gap / 2, { why: 'Die Mittelparallele liegt genau in der Mitte.' }),
+      mcItem('b', 'Wie misst man den Abstand von einem Punkt P zu einer Geraden g?', 'senkrecht zu g (mit dem Geodreieck)', ['schräg zu irgendeinem Punkt auf g', 'entlang der Geraden g', 'mit dem Zirkel um einen Punkt von g']),
+      (c => pickItem('c', c.q, c))(candPar()), sketchItem('d', mkPar()), sketchItem('e', mkMP())];
+  },
+  heft: { aufgabe: '<b>a)</b> Zeichne eine schräge Gerade g. <b>Konstruiere</b> alle Punkte, die von g den Abstand <b>2,5&nbsp;cm</b> haben.<br><b>b)</b> Zeichne zwei parallele Geraden g und h im Abstand <b>5&nbsp;cm</b>. <b>Konstruiere</b> die Mittelparallele.',
+    checks: ['Ich sehe die <b>Senkrechte</b> und den rechten Winkel.', 'Hilfslinien sind noch zu sehen.', 'Die Ortslinien sind farbig und beschriftet.'] } },
+
+/* ------------------------------------------------------------------ T3 */
+{ id: 'T3', short: 'Mittelsenkrechte', icon: '📏', ref: 420,
+  kann: 'Ich kann die Mittelsenkrechte einer Strecke mit Zirkel und Lineal konstruieren und ihre Eigenschaft nennen.',
+  buch: 'S. 38; Rückblick S. 56', ah: 'S. 21 Nr. 1, 2, 5; S. 26 Nr. 1a',
+  learn(h) {
+    const A = { x: 3, y: 4.6 }, B = { x: 9, y: 3.4 }, r = 3.8, X = xCC(A, r, B, r), m = bisector(A, B);
+    L(h, '<h3>Die Mittelsenkrechte m<sub>AB</sub></h3>Die Mittelsenkrechte ist eine Gerade. Sie ist <b>senkrecht</b> zur Strecke AB und geht durch den <b>Mittelpunkt M</b> von AB.' + en('perpendicular bisector') +
+      merk('Ortslinie', 'Alle Punkte auf der Mittelsenkrechten haben von A und B den <b>gleichen Abstand</b>.'));
+    h.append(grid2(figBox(12, 8, b => { b.seg(A, B); b.circle(A, r, 'uc'); b.circle(B, r, 'uc'); X.forEach(p => b.dot(p, '', 'sol')); b.line(m, 'ms'); b.rightAngle(m.p, m.d, V.sub(B, A)); b.dot(A, 'A', '', { x: -.55, y: .3 }); b.dot(B, 'B'); b.dot(m.p, 'M', '', { x: .15, y: .55 }); b.text(V.add(m.p, V.mul(m.d, -3.3)), 'm', 'c-ms'); }, 'Konstruktion mit zwei Kreisen'),
+      el('div', { class: 'card lcard', html: T('<b>Konstruktionsbeschreibung</b><ol class="instr">' + MS_STEPS.map(s => `<li>${s}</li>`).join('') + '</ol>' + merk('Typische Fehler', '❌ Der Radius ist zu klein (kleiner als die Hälfte von AB): Die Kreise schneiden sich nicht.<br>❌ Die Kreise haben <b>verschiedene</b> Radien: Die Gerade ist nicht die Mittelsenkrechte.<br>❌ Die Kreisbögen werden wegradiert.')) })));
+  },
+  items() {
+    const Lg = pick([5, 6, 7, 8, 9]), pa = rint(31, 69) / 10;
+    return [mcItem('a', `Die Strecke AB ist ${cm(Lg)} lang. Du konstruierst die Mittelsenkrechte. Welcher Radius funktioniert?`, cm(Lg / 2 + 1), [cm(Lg / 2), cm(Lg / 2 - 1), cm(Lg / 2 - 1.5)], { why: `Der Radius muss größer sein als die Hälfte von AB (${cm(Lg / 2)}).` }),
+      numItem('b', `Der Punkt P liegt auf der Mittelsenkrechten von AB. Die Strecke PA ist ${cm(pa)} lang. Wie lang ist PB?`, pa, { why: 'Jeder Punkt auf der Mittelsenkrechten ist von A und B gleich weit entfernt.' }),
+      orderItem('c', '<b>Konstruktionsbeschreibung:</b> Mittelsenkrechte von AB. Bringe die Schritte in die richtige Reihenfolge (▲ ▼).', MS_STEPS),
+      mcItem('d', 'Wo schneidet die Mittelsenkrechte die Strecke AB?', 'in der Mitte von AB, im rechten Winkel', ['im Punkt A, im rechten Winkel', 'in der Mitte von AB, aber schräg', 'gar nicht – sie ist parallel zu AB']),
+      sketchItem('e', mkMS())];
+  },
+  heft: { aufgabe: 'Zeichne eine Strecke AB mit <b>7,4&nbsp;cm</b>. <b>Konstruiere</b> die Mittelsenkrechte. <b>Markiere</b> den Mittelpunkt M und den rechten Winkel. <b>Miss</b> AM und schreibe das Ergebnis daneben.',
+    checks: ['Die Kreise (Kreisbögen) sind noch zu sehen.', 'Der rechte Winkel ist markiert.', 'Ich habe AM gemessen: 3,7 cm.'] } },
+
+/* ------------------------------------------------------------------ T4 */
+{ id: 'T4', short: 'Winkelhalbierende', icon: '📐', ref: 420,
+  kann: 'Ich kann die Winkelhalbierende mit Zirkel und Lineal konstruieren und ihre Eigenschaft nennen.',
+  buch: 'S. 41; Rückblick S. 56', ah: 'S. 22 Nr. 1, 2, 6; S. 26 Nr. 1b',
+  learn(h) {
+    const Sx = { x: 1.5, y: 7.2 }, d1 = V.ang(5), d2 = V.ang(65), w = V.ang(35), P = V.add(Sx, V.mul(d1, 4)), Q = V.add(Sx, V.mul(d2, 4)), Tt = xCC(P, 3.2, Q, 3.2).sort((u, v) => V.dist(v, Sx) - V.dist(u, Sx))[0];
+    L(h, '<h3>Die Winkelhalbierende w</h3>Die Winkelhalbierende teilt einen Winkel in <b>zwei gleich große</b> Winkel. Sie beginnt im Scheitelpunkt S.' + en('angle bisector') +
+      merk('Ortslinie', 'Alle Punkte auf der Winkelhalbierenden haben von den zwei <b>Schenkeln</b> den gleichen Abstand.'));
+    h.append(grid2(figBox(12, 8, b => { b.ray(Sx, d1); b.ray(Sx, d2); b.arc(Sx, 4, -5, 75, 'uc', 'loc'); b.circle(P, 3.2, 'uc'); b.circle(Q, 3.2, 'uc'); b.ray(Sx, w, 'wh'); b.dot(P, 'P', 'sol', { x: .1, y: .55 }); b.dot(Q, 'Q', 'sol', { x: -.6, y: -.1 }); b.dot(Tt, 'T', 'sol'); b.dot(Sx, 'S', '', { x: -.5, y: .45 }); b.arc(Sx, 1.3, 5, 35, 'wh'); b.arc(Sx, 1.5, 35, 65, 'wh'); }, 'Konstruktion: ein Kreis um S, zwei Kreise um P und Q'),
+      el('div', { class: 'card lcard', html: T('<b>Konstruktionsbeschreibung</b><ol class="instr">' + WH_STEPS.map(s => `<li>${s}</li>`).join('') + '</ol><span class="mut">Im Buch (S. 56): Schritt 3–5 = Mittelsenkrechte der Strecke PQ konstruieren. Das ist die gleiche Gerade.</span>' + merk('Zwei Geraden schneiden sich', 'Dann gibt es <b>zwei</b> Winkelhalbierende. Sie sind <b>senkrecht</b> zueinander.')) })));
+  },
+  items() {
+    const al = pick([48, 56, 64, 72, 86, 98, 114, 126, 138, 152]);
+    return [numItem('a', `Ein Winkel ist ${al}° groß. Die Winkelhalbierende teilt ihn. Wie groß ist jeder der zwei neuen Winkel?`, al / 2, { unit: '°', tol: 0 }),
+      mcItem('b', 'Zwei Geraden g und h schneiden sich. Welche Aussage über die Winkelhalbierenden stimmt?', 'Es gibt zwei. Sie sind senkrecht zueinander.', ['Es gibt genau eine.', 'Es gibt zwei. Sie sind parallel.', 'Es gibt vier.']),
+      orderItem('c', '<b>Konstruktionsbeschreibung:</b> Winkelhalbierende. Bringe die Schritte in die richtige Reihenfolge (▲ ▼).', WH_STEPS),
+      mcItem('d', 'Der Punkt P liegt auf der Winkelhalbierenden von α. Was weißt du sicher?', 'P hat von beiden Schenkeln den gleichen Abstand.', ['P ist vom Scheitelpunkt 3 cm entfernt.', 'P liegt auf einem Schenkel.', 'P hat von beiden Schenkeln verschiedene Abstände.']),
+      sketchItem('e', mkWH())];
+  },
+  heft: { aufgabe: 'Zeichne mit dem Geodreieck einen Winkel mit <b>70°</b> und einen Winkel mit <b>130°</b>. <b>Konstruiere</b> jeweils die Winkelhalbierende. <b>Miss</b> zur Kontrolle die zwei Teilwinkel.',
+    checks: ['Alle Kreisbögen sind noch zu sehen.', 'Ich habe die Teilwinkel gemessen (35° und 65°).', 'Die Winkelhalbierenden sind beschriftet (w).'] } },
+
+/* ------------------------------------------------------------------ T5 */
+{ id: 'T5', short: 'Zwei Ortslinien kombinieren', icon: '🏴‍☠️', ref: 600,
+  kann: 'Ich kann Punkte mit zwei Bedingungen finden: Ich zeichne zwei Ortslinien und bestimme die Schnittpunkte (Schatzsuche).',
+  buch: 'S. 38, 41', ah: 'S. 20 Nr. 4; S. 21 Nr. 4; S. 22 Nr. 4, 5; S. 26 Nr. 4; S. 27 Nr. 5–8',
+  learn(h) {
+    const A = { x: 2.5, y: 6.8 }, B = { x: 8.5, y: 6.8 }, C = { x: 3, y: 3.6 }, m = bisector(A, B), X = xLC(m, C, 3.6);
+    L(h, '<h3>Schatzsuche: zwei Bedingungen</h3>Ein Punkt soll <b>zwei Bedingungen</b> erfüllen. So gehst du vor:<ol class="instr"><li>Finde die <b>Ortslinie</b> für Bedingung 1 und zeichne sie.</li><li>Finde die <b>Ortslinie</b> für Bedingung 2 und zeichne sie.</li><li>Die <b>Schnittpunkte</b> der zwei Ortslinien sind die Lösung. <b>Markiere</b> sie und schreibe einen Antwortsatz.</li></ol>' + en('Each condition gives a locus. The solution is where the loci intersect.'));
+    h.append(grid2(figBox(12, 8.2, b => { b.dot(A, 'A', '', { x: -.5, y: .45 }); b.dot(B, 'B', '', { x: .2, y: .45 }); b.dot(C, 'C', '', { x: -.55, y: -.1 }); b.line(m, 'ms'); b.circle(C, 3.6, 'k'); X.forEach((p, i) => b.dot(p, 'S' + SUB[i + 1], 'sol')); }, 'Gleich weit von A und B (Mittelsenkrechte) und 3,6 cm von C (Kreis) → 2 Lösungen'),
+      el('div', { class: 'card lcard', html: T('<b>Wie viele Lösungen?</b><br>Zwei Ortslinien können sich in <b>0, 1, 2 oder mehr</b> Punkten schneiden. Zähle genau!<br>• Kreis und Gerade: 0, 1 oder 2 Punkte<br>• Kreis und Kreis: 0, 1 oder 2 Punkte<br>• Kreis und Parallelenpaar: bis zu 4 Punkte<br>' + merk('höchstens · mindestens · weniger als', '„<b>höchstens</b> 3 cm von A“ → auf dem Kreis <b>und im Inneren</b> (Kreisfläche).<br>„<b>weniger als</b> 3 cm von A“ → nur im Inneren, ohne den Kreis.<br>„<b>mindestens</b> 3 cm von A“ → auf dem Kreis und außerhalb.<br>Dann ist die Lösung oft eine <b>Fläche</b> oder eine <b>Strecke</b>.') + merk('Antwortsatz', 'Der Schatz liegt in S₁ oder in S₂. Es gibt zwei mögliche Orte.')) })));
+  },
+  items() {
+    const reg = pick([
+      ['Alle Punkte, die von A <b>höchstens</b> 3&nbsp;cm entfernt sind, liegen …', 'auf dem Kreis um A mit r = 3 cm und im Inneren des Kreises', ['nur auf dem Kreis um A', 'nur außerhalb des Kreises um A', 'auf einer Geraden durch A']],
+      ['Alle Punkte, die von C <b>weniger als</b> 2&nbsp;cm entfernt sind, liegen …', 'im Inneren des Kreises um C mit r = 2 cm (ohne den Kreis)', ['genau auf dem Kreis um C', 'außerhalb des Kreises um C', 'auf dem Kreis und außerhalb']],
+      ['Alle Punkte, die von g <b>mindestens</b> 2&nbsp;cm entfernt sind, liegen …', 'auf den zwei Parallelen (Abstand 2 cm) und außerhalb des Streifens dazwischen', ['nur zwischen den zwei Parallelen', 'nur auf einer Parallelen', 'auf der Geraden g']]
+    ]);
+    const cnt = pick([['Wie viele gemeinsame Punkte können ein Kreis und eine Gerade haben?', '0, 1 oder 2', ['immer genau 2', 'immer genau 1', '0, 1, 2 oder 3']], ['Wie viele gemeinsame Punkte können zwei verschiedene Kreise haben?', '0, 1 oder 2', ['immer genau 2', '0, 1, 2, 3 oder 4', 'immer genau 1']]]);
+    return [huntItem('a', () => scMS(false)), huntItem('b', pick([scKK, scPK, scWH, scMP])), mcItem('c', reg[0], reg[1], reg[2]), mcItem('d', cnt[0], cnt[1], cnt[2]), sketchItem('e', mkSchatz())];
+  },
+  heft: { aufgabe: 'Zeichne zwei Punkte A und B mit AB = <b>6&nbsp;cm</b>.<br><b>Bestimme</b> durch Konstruktion alle Punkte, die von A <b>4&nbsp;cm</b> und von B <b>3&nbsp;cm</b> entfernt sind. <b>Markiere</b> sie und schreibe einen Antwortsatz.',
+    checks: ['Ich habe zwei Ortslinien gezeichnet (zwei Kreise).', 'Ich habe die Schnittpunkte markiert und beschriftet.', 'Ich habe einen Antwortsatz geschrieben.'] } },
+
+/* ------------------------------------------------------------------ T6 */
+{ id: 'T6', short: 'Dreiecke beschriften, Planfigur', icon: '🔤', ref: 420,
+  kann: 'Ich kann Dreiecke richtig beschriften (Ecken, Seiten, Winkel, Höhe) und vor der Konstruktion eine Planfigur zeichnen.',
+  buch: 'S. 44; S. 54', ah: 'S. 23 Nr. 1; AB „Winkel und Dreiecke“ S. 2',
+  learn(h) {
+    h.append(grid2(figBox(9.5, 5.4, F.tri, 'So beschriftet man ein Dreieck.'),
+      el('div', { class: 'card lcard', html: T('<b>Regeln</b><ul class="instr"><li>Die Ecken heißen A, B, C – <b>gegen den Uhrzeigersinn</b>.' + en('anticlockwise') + '</li><li>Die Seite a liegt <b>gegenüber</b> von A, b gegenüber von B, c gegenüber von C.</li><li>Der Winkel α liegt <b>bei</b> A, β bei B, γ bei C.</li><li>Die Höhe h<sub>c</sub> ist der <b>senkrechte Abstand</b> von C zur Seite c (zur Geraden AB).</li><li>Die Winkelsumme im Dreieck ist <b>180°</b>: α + β + γ = 180°.</li></ul>') })));
+    L(h, '<h3>Vor dem Konstruieren: die Planfigur</h3><ol class="instr"><li>Zeichne eine <b>Planfigur</b>: eine kleine Skizze (ohne Zirkel, nicht genau).</li><li><b>Markiere</b> die gegebenen Größen <b>farbig</b>.</li><li>Überlege die <b>Reihenfolge</b> der Konstruktionsschritte.</li><li>Führe die Konstruktion genau aus.</li></ol>' +
+      merk('Welche Größen sind gegeben?', '<b>SSS</b>: drei Seiten (z. B. a, b, c)<br><b>SWS</b>: zwei Seiten und der Winkel <b>dazwischen</b> (z. B. b, c, α)<br><b>WSW</b>: eine Seite und die zwei Winkel <b>an dieser Seite</b> (z. B. c, α, β)<br><b>SsW</b>: zwei Seiten und der Winkel gegenüber der <b>längeren</b> Seite') +
+      merk('Gleichschenkliges Dreieck', 'Zwei Seiten sind gleich lang: die <b>Schenkel</b>. Die dritte Seite heißt <b>Basis</b>. Die zwei <b>Basiswinkel</b> sind gleich groß.') +
+      '<h3>Wichtige Wörter</h3>' + words([['die', 'Ecke', 'vertex'], ['die', 'Seite', 'side'], ['der', 'Winkel', 'angle'], ['die', 'Höhe', 'height'], ['die', 'Planfigur', 'sketch plan'], ['gegenüber', '', 'opposite'], ['gleichschenklig', '', 'isosceles'], ['die', 'Basis', 'base']]));
+  },
+  items() {
+    const P = pick([['Die Seite b liegt gegenüber …', 'vom Punkt B', ['vom Punkt A', 'vom Punkt C', 'vom Winkel α']], ['Welche Seite liegt gegenüber vom Punkt C?', 'die Seite c', ['die Seite a', 'die Seite b', 'die Höhe h<sub>c</sub>']], ['Die Seite a liegt gegenüber …', 'vom Punkt A', ['vom Punkt B', 'vom Punkt C', 'vom Winkel γ']]]);
+    const W = pick([['a und b', 'γ'], ['b und c', 'α'], ['a und c', 'β']]);
+    const typ = pick([['a = 4 cm, b = 5 cm, c = 6 cm', 'SSS'], ['b = 5 cm, c = 6 cm, α = 50°', 'SWS'], ['a = 4 cm, c = 5 cm, β = 70°', 'SWS'], ['c = 6 cm, α = 40°, β = 65°', 'WSW'], ['a = 5 cm, β = 50°, γ = 60°', 'WSW'], ['a = 6 cm, b = 4,5 cm, α = 75°', 'SsW']]);
+    const cw = Math.random() < .5;
+    const triFig = () => fig(9, 5, b => { const A = { x: 1.2, y: 4.2 }, B = { x: 7.8, y: 4.2 }, C = { x: 5, y: 1 }; b.poly([A, B, C]); b.dot(A, cw ? 'A' : 'A', '', { x: -.55, y: .35 }); b.dot(B, cw ? 'C' : 'B', '', { x: .2, y: .35 }); b.dot(C, cw ? 'B' : 'C', '', { x: -.15, y: -.25 }); }, 'mini');
+    return [labelItem('a'), mcItem('b', P[0], P[1], P[2]), mcItem('c', `Welcher Winkel liegt <b>zwischen</b> den Seiten ${W[0]}?`, W[1], ['α', 'β', 'γ'].filter(x => x !== W[1])),
+      mcItem('d', `Gegeben ist: ${typ[0]}. Welcher Typ von Dreieckskonstruktion ist das?`, typ[1], ['SSS', 'SWS', 'WSW', 'SsW'].filter(x => x !== typ[1]), { why: 'Schau, ob der gegebene Winkel zwischen den Seiten oder an der Seite liegt.' }),
+      mcItem('e', 'Ist dieses Dreieck richtig beschriftet?', cw ? 'Nein. Die Ecken sind im Uhrzeigersinn beschriftet.' : 'Ja. Die Ecken sind gegen den Uhrzeigersinn beschriftet.', [cw ? 'Ja. Die Ecken sind gegen den Uhrzeigersinn beschriftet.' : 'Nein. Die Ecken sind im Uhrzeigersinn beschriftet.', 'Nein. C muss immer links sein.'], { fig: triFig }),
+      sketchItem('f', mkHoehe())];
+  },
+  heft: { aufgabe: 'Gegeben: a = 5&nbsp;cm, b = 4&nbsp;cm, γ = 50°.<br><b>a)</b> Zeichne eine <b>Planfigur</b> und <b>markiere</b> die gegebenen Größen farbig. <b>Gib an</b>, welcher Typ es ist.<br><b>b)</b> Schreibe die <b>Reihenfolge</b> der Konstruktionsschritte auf (3–4 Sätze).<br><b>c)</b> <b>Konstruiere</b> das Dreieck und <b>beschrifte</b> alles.',
+    checks: ['Die gegebenen Größen sind in der Planfigur farbig.', 'Ich habe den Typ angegeben (SWS).', 'Ecken, Seiten und Winkel sind beschriftet (gegen den Uhrzeigersinn).'] } },
+
+/* ------------------------------------------------------------------ T7 */
+{ id: 'T7', short: 'Dreiecke konstruieren (SSS, SWS, WSW)', icon: '🔺', ref: 780,
+  kann: 'Ich kann Dreiecke aus drei Seiten (SSS), zwei Seiten und dem Zwischenwinkel (SWS) sowie einer Seite und zwei Winkeln (WSW) genau konstruieren und nachmessen.',
+  buch: 'S. 44–46, Nr. 1–7', ah: 'S. 23 Nr. 1a–c; S. 26 Nr. 2, 3',
+  learn(h) {
+    const A = { x: 1, y: 5.2 }, B = { x: 7, y: 5.2 };
+    const sss = b => { const C = xCC(A, 5, B, 4)[1]; b.seg(A, B); b.circle(A, 5, 'uc'); b.circle(B, 4, 'uc'); b.poly([A, B, C]); b.dot(A, 'A', '', { x: -.5, y: .4 }); b.dot(B, 'B', '', { x: .2, y: .4 }); b.dot(C, 'C', 'sol'); };
+    const sws = b => { const C = V.add(A, V.mul(V.ang(50), 4.5)); b.seg(A, B); b.ray(A, V.ang(50), 'thin'); b.arc(A, 1, 0, 50); b.arc(A, 4.5, 40, 60, 'uc', 'loc'); b.poly([A, B, C]); b.dot(A, 'A', '', { x: -.5, y: .4 }); b.dot(B, 'B', '', { x: .2, y: .4 }); b.dot(C, 'C', 'sol'); b.text(V.add(A, { x: .95, y: -.25 }), 'α', 'c-k'); };
+    const wsw = b => { const C = xLL(Ln(A, V.ang(45)), Ln(B, V.ang(180 - 60))); b.seg(A, B); b.ray(A, V.ang(45), 'thin'); b.ray(B, V.ang(120), 'thin'); b.arc(A, 1, 0, 45); b.arc(B, 1, 120, 180); b.poly([A, B, C]); b.dot(A, 'A', '', { x: -.5, y: .4 }); b.dot(B, 'B', '', { x: .2, y: .4 }); b.dot(C, 'C', 'sol'); };
+    h.append(grid2(
+      ocard('SSS: a = 4 cm, b = 5 cm, c = 6 cm', figBox(8, 6, sss), '<ol class="instr"><li>Strecke AB = c = 6 cm</li><li>Kreis um A mit r = b = 5 cm</li><li>Kreis um B mit r = a = 4 cm</li><li>Schnittpunkt C markieren, C mit A und B verbinden</li></ol>'),
+      ocard('SWS: c = 6 cm, α = 50°, b = 4,5 cm', figBox(8, 6, sws), '<ol class="instr"><li>Strecke AB = c = 6 cm</li><li>Winkel α = 50° bei A antragen (Geodreieck)</li><li>Auf dem neuen Schenkel b = 4,5 cm abtragen → C</li><li>B mit C verbinden</li></ol>'),
+      ocard('WSW: c = 6 cm, α = 45°, β = 60°', figBox(8, 6, wsw), '<ol class="instr"><li>Strecke AB = c = 6 cm</li><li>Winkel α = 45° bei A antragen</li><li>Winkel β = 60° bei B antragen (gleiche Seite!)</li><li>Die Schenkel schneiden sich in C</li></ol>')));
+    L(h, merk('Eindeutig', 'Bei SSS, SWS und WSW gibt es (bis auf Spiegelung) <b>genau ein</b> Dreieck. Alle richtig konstruierten Dreiecke sind <b>deckungsgleich</b>.') +
+      merk('Genau messen', 'Längen auf <b>1 mm</b> genau, Winkel auf <b>1°</b> genau. Kontrolle: α + β + γ = 180°.') +
+      '<b>Am Tablet:</b> Mit dem Werkzeug <b>Winkel</b> legst du das Geodreieck an: Finger auf den Scheitelpunkt, ziehen, bei der richtigen Gradzahl loslassen. Mit dem Werkzeug <b>Strecke</b> kannst du nachmessen.');
+  },
+  items() {
+    const bc = pick([65, 70, 50, 40, 35]), ask = pick(['β', 'γ']);
+    return [sketchItem('a', mkSSS()), sketchItem('b', mkSWS()), sketchItem('c', mkWSW()),
+      numItem('d', `Ein gleichschenkliges Dreieck hat die Basis c. Der Basiswinkel α ist ${bc}° groß. Wie groß ist ${ask}?`, ask === 'β' ? bc : 180 - 2 * bc, { unit: '°', tol: 0, why: `Die Basiswinkel sind gleich groß: α = β = ${bc}°. Und γ = 180° − 2 · ${bc}° = ${180 - 2 * bc}°.` })];
+  },
+  heft: { aufgabe: '<b>Konstruiere</b> das Dreieck ABC mit c = <b>6,5&nbsp;cm</b>, α = <b>55°</b> und b = <b>5&nbsp;cm</b>. Zeichne zuerst eine Planfigur.<br><b>Miss</b> danach a, β und γ. <b>Kontrolliere</b> mit der Winkelsumme.',
+    checks: ['Ich habe eine Planfigur gezeichnet.', 'Ich habe a, β, γ gemessen (a ≈ 5,5 cm, β ≈ 48°, γ ≈ 77°).', 'α + β + γ = 180° (ungefähr).'] } },
+
+/* ------------------------------------------------------------------ T8 */
+{ id: 'T8', short: 'Besondere Dreieckskonstruktionen', icon: '🧩', ref: 540,
+  kann: 'Ich kann Dreiecke mit Höhe oder SsW konstruieren und entscheiden, ob es kein, ein oder zwei Dreiecke gibt (Dreiecksungleichung).',
+  buch: 'S. 44 (Dreiecksungleichung); S. 45 Bsp. 2, 3; S. 46–47 Nr. 8–10, 13–15', ah: 'S. 23 Nr. 1d, 2',
+  learn(h) {
+    const A = { x: 2.5, y: 3 }, B = { x: 8.5, y: 3 };
+    h.append(grid2(
+      ocard('Dreiecksungleichung', figBox(11, 6, b => { b.seg(A, B); b.circle(A, 2.2, 'k'); b.circle(B, 2.6, 'wh'); b.dot(A, 'A', '', { x: -.5, y: .4 }); b.dot(B, 'B', '', { x: .2, y: .4 }); b.text({ x: 4.9, y: 3.6 }, 'c = 6 cm'); }), 'a = 2,6 cm, b = 2,2 cm, c = 6 cm: Die Kreise schneiden sich <b>nicht</b>. Es gibt <b>kein</b> Dreieck.' + merk('Merke', 'Ein Dreieck gibt es nur, wenn <b>zwei Seiten zusammen länger</b> sind als die dritte Seite: a + b > c, a + c > b, b + c > a.')),
+      ocard('Dreieck mit Höhe h꜀', figBox(10, 6, b => { const A2 = { x: 3.2, y: 5 }, B2 = { x: 9.2, y: 5 }, g = LnPP(A2, B2); b.seg(A2, B2); b.line(shift(g, -3), 'par'); b.circle(A2, 4.2, 'uc'); const Cs = xLC(shift(g, -3), A2, 4.2); Cs.forEach((C, i) => { b.poly([A2, B2, C], 'tri'); b.dot(C, 'C' + SUB[i + 1], 'sol'); }); b.dot(A2, 'A', '', { x: -.5, y: .4 }); b.dot(B2, 'B', '', { x: .2, y: .4 }); }), 'c = 6 cm, h<sub>c</sub> = 3 cm, b = 4,2 cm.<br>C hat von AB den Abstand 3 cm → C liegt auf einer <b>Parallelen</b> zu AB im Abstand 3 cm. C liegt auch auf dem <b>Kreis</b> um A mit r = b. → Hier gibt es <b>zwei</b> Lösungen.')));
+    L(h, '<h3>SsW: zwei Seiten und ein Winkel, der nicht dazwischen liegt</h3>Beispiel (Buch S. 45): b = 5 cm, c = 6 cm, β = 50°. Zeichne AB und den Winkel β bei B. C liegt auf dem neuen Schenkel <b>und</b> auf dem Kreis um A mit r = b = 5 cm. Der Kreis schneidet den Schenkel <b>zweimal</b> → zwei verschiedene Dreiecke ABC₁ und ABC₂.' +
+      merk('Wie viele Lösungen?', 'Liegt der Winkel gegenüber der <b>längeren</b> der zwei Seiten, gibt es genau <b>ein</b> Dreieck.<br>Liegt er gegenüber der <b>kürzeren</b> Seite, gibt es <b>0, 1 oder 2</b> Dreiecke. Konstruiere und zähle die Schnittpunkte!'));
+  },
+  items() {
+    const tri = () => { const yes = Math.random() < .5; let a, b, c; do { c = pick([6, 7, 8, 9]); a = pick([2, 2.5, 3, 3.5, 4, 4.5, 5]); b = pick([2, 2.5, 3, 3.5, 4, 4.5, 5]); } while (yes ? a + b < c + 1 : a + b > c - .5); return { yes, a, b, c }; };
+    const t1 = tri(); let t2 = tri(); while (t2.yes === t1.yes && Math.random() < .7) t2 = tri();
+    const mkPos = (id, t) => mcItem(id, `a = ${cm(t.a)}, b = ${cm(t.b)}, c = ${cm(t.c)}. Kann man dieses Dreieck konstruieren?`, t.yes ? 'Ja, das Dreieck gibt es.' : 'Nein, das Dreieck gibt es nicht.', [t.yes ? 'Nein, das Dreieck gibt es nicht.' : 'Ja, das Dreieck gibt es.'], { why: `a + b = ${cm(t.a + t.b)} ist ${t.yes ? 'größer' : 'kleiner'} als c = ${cm(t.c)}.` });
+    let c0, be, b0, n, d;
+    do { c0 = pick([5, 6, 7]); be = pick([30, 40, 50, 60]); b0 = pick([2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5]); d = c0 * Math.sin(be * Math.PI / 180); n = b0 < d - .3 ? 0 : (b0 > d + .3 && b0 < c0 - .3) ? 2 : b0 > c0 + .3 ? 1 : -1; } while (n < 0);
+    return [mkPos('a', t1), mkPos('b', t2), sketchItem('c', mkHC()),
+      mcItem('d', `Gegeben: c = ${cm(c0)}, β = ${be}° und b = ${cm(b0)}. Du zeichnest AB und den Winkel β bei B. Dann zeichnest du den Kreis um A mit r = b.<br>Wie viele verschiedene Dreiecke gibt es?`, String(n), ['0', '1', '2'].filter(x => x !== String(n)), { why: `Der Abstand von A zum Schenkel von β ist etwa ${f1(d)} cm. ${n === 0 ? 'b ist kleiner – der Kreis erreicht den Schenkel nicht.' : n === 2 ? 'b ist größer als dieser Abstand, aber kleiner als c – der Kreis schneidet den Schenkel zweimal.' : 'b ist größer als c – der Kreis schneidet den Schenkel nur einmal.'}` }),
+      mcItem('e', 'h<sub>c</sub> = 3 cm. Auf welcher Ortslinie liegt der Punkt C?', 'auf den zwei Parallelen zu AB im Abstand 3 cm', ['auf dem Kreis um A mit r = 3 cm', 'auf der Mittelsenkrechten von AB', 'auf der Winkelhalbierenden von α'])];
+  },
+  heft: { aufgabe: '<b>a)</b> <b>Konstruiere</b> alle Dreiecke ABC mit c = <b>6&nbsp;cm</b>, α = <b>50°</b> und h<sub>c</sub> = <b>3,5&nbsp;cm</b>. <b>Miss</b> b.<br><b>b)</b> <b>Begründe</b>: Mit a = 2&nbsp;cm, b = 3&nbsp;cm und c = 6&nbsp;cm gibt es kein Dreieck.',
+    checks: ['Ich habe die Parallele im Abstand 3,5 cm konstruiert.', 'Ich habe b gemessen (b ≈ 4,6 cm).', 'Meine Begründung nennt die Dreiecksungleichung.'] } }
+];
+TOPICS.forEach(t => { t.max = t.items().reduce((s, i) => s + i.pts, 0); });
+
+/* =====================================================================
+   OBERFLÄCHE: Anmeldung · Kompetenzraster · Thema (Erklärung → Test → Ergebnis)
+   ===================================================================== */
+const RATE = { 1: ['😟', 'noch unsicher', '−'], 2: ['🙂', 'ziemlich sicher', 'o'], 3: ['😀', 'sicher', '+'] };
+const KIND = { mc: 'Frage', num: 'Rechnen', pick: 'Punkte finden', sketch: 'Konstruieren ✏️', order: 'Schritte ordnen', gap: 'Lückentext', label: 'Beschriften', hunt: 'Schatzsuche' };
+const topic = id => TOPICS.find(t => t.id === id);
+const tries = id => (ST.tries[id] || []);
+const lastTry = id => tries(id).slice(-1)[0] || null;
+const bestPct = id => tries(id).reduce((m, x) => Math.max(m, Math.round(100 * x.sc / x.mx)), -1);
+
+function header() {
+  const on = !!ST;
+  for (const id of ['who', 'logout', 'cloud', 'prog']) $('#' + id).hidden = !on;
+  if (on) {
+    $('#who').textContent = ST.user.name + (ST.user.klasse ? ' · ' + ST.user.klasse : '');
+    const ok = TOPICS.filter(t => bestPct(t.id) >= 85).length; $('#prog').textContent = `✅ ${ok} / ${TOPICS.length}`;
+    if (ST.user.guest) cloud('guest'); else if (!SERVER_URL) cloud('off');
+    $('#logout').textContent = ST.user.guest ? 'Beenden' : 'Abmelden';
+  }
+}
+
+/* ---------- Bewertung eines Testversuchs ---------- */
+function refFor(t) {           // Vergleichszeit: Median der Klasse (anonym) – sonst Richtwert
+  const s = STATS && STATS[t.id];
+  if (s && s.s && s.s.med) return { sec: s.s.med, q1: s.s.q1, q3: s.s.q3, n: s.n, klasse: s.gruppe === 'klasse', p: s.p, q: s.q || {} };
+  return { sec: t.ref, q: {}, n: 0 };
+}
+function rating(t, tr) {
+  const pct = Math.round(100 * tr.sc / tr.mx), ref = refFor(t), ratio = tr.sec / ref.sec;
+  let lvl, head, txt;
+  if (pct >= 85 && ratio <= 1.35) { lvl = 'gruen'; head = '✅ Sicher!'; txt = `Du kannst dieses Thema. Du musst die Seiten <b>nicht</b> wiederholen. Gehe zum nächsten Thema. Zum Trainieren: Buch ${t.buch}.`; }
+  else if (pct >= 85) { lvl = 'gelb'; head = '🟡 Richtig – aber langsam.'; txt = `Deine Antworten sind gut, aber du hast viel mehr Zeit gebraucht als ${ref.n ? 'die Klasse' : 'geplant'}. In der Klassenarbeit hast du nur 40 Minuten. Übe 2–3 Aufgaben im Heft <b>mit der Uhr</b> (AH ${t.ah}). Dann mache den Test noch einmal und werde schneller.`; }
+  else if (pct >= 60 && ratio < .6) { lvl = 'gelb'; head = '🟡 Zu schnell?'; txt = `Du warst viel schneller als ${ref.n ? 'die Klasse' : 'geplant'}, aber du hast Fehler gemacht. Lies die Aufgaben <b>genauer</b>. Schau dir die falschen Aufgaben unten an, übe im AH ${t.ah} und wiederhole dann den Test.`; }
+  else if (pct >= 60) { lvl = 'gelb'; head = '🟡 Fast sicher.'; txt = `Lies die Erklärung zu den falschen Aufgaben noch einmal. Übe dann im Buch ${t.buch} und im AH ${t.ah}. Danach darfst du den Test wiederholen.`; }
+  else { lvl = 'rot'; head = '🔴 Noch nicht sicher.'; txt = `Wiederhole zuerst die <b>Erklärung</b> (①) und übe im Buch ${t.buch} und im AH ${t.ah}. Den Test kannst du erst wieder starten, wenn du die Erklärung noch einmal angesehen hast.` + (ratio > 1.5 ? ' Du hast auch viel Zeit gebraucht: Beginne mit den einfachen Aufgaben und frage deine Lehrkraft oder ein anderes Kind.' : ''); }
+  return { pct, ratio, ref, lvl, head, txt };
+}
+const LVL = { gruen: ['chip ok', 'sicher'], gelb: ['chip mid', 'fast'], rot: ['chip bad', 'üben'] };
+function testLocked(t) { const l = lastTry(t.id); return !!(l && l.lvl === 'rot' && !((ST.seen[t.id] || 0) > l.t)); }
+
+/* ---------- Zusammenfassung für das Google Sheet (Blatt „📊 …“) ---------- */
+function summary() {
+  const tasks = {}, extra = {}; let done = 0, stars = 0, max = 0, all = 0;
+  TOPICS.forEach(t => {
+    const tr = tries(t.id), best = tr.reduce((m, x) => Math.max(m, x.sc), 0), bp = bestPct(t.id), l = lastTry(t.id);
+    const d = bp >= 85 ? 1 : bp >= 0 ? (bp >= 60 ? .5 : .01) : 0;
+    tasks[t.id] = [best, t.max, 0, d, 1, t.id, t.id + ': ' + t.kann];
+    stars += best; max += t.max; all += tr.length; if (bp >= 85) done++;
+    const r = ST.rate[t.id], verlauf = tr.map(x => Math.round(100 * x.sc / x.mx) + '%').join('→');
+    extra[t.id] = ['📈 ' + t.id + ' ' + t.short, (r ? RATE[r][0] + ' ' : '– ') + (tr.length ? `${verlauf} · ${tr.length}× · ${mmss(l.sec)} min${ST.fotos[t.id] ? ' · 📷' : ''}` : 'noch kein Test')];
+  });
+  extra.lern = ['⏱ Lernzeit (min)', String(Math.round(Object.values(ST.learn).reduce((a, b) => a + b, 0) / 60))];
+  return { stars, max, err: all, done, n: TOPICS.length, tasks, extra, fotos: TOPICS.map(t => t.id),
+    labels: { sterne: 'Punkte (beste Tests)', max: 'max.', prozent: '%', fehler: 'Tests gesamt', erledigt: 'Themen ≥ 85 %' } };
+}
+
+/* ---------- Anmeldung ---------- */
+function showLogin(msg) {
+  ST = null; STATS = null; LEARN_T = null; header();
+  const main = $('#main'); main.innerHTML = '';
+  let last = null; try { last = JSON.parse(localStorage.getItem(LS + ':last')); } catch (e) { }
+  const name = el('input', { placeholder: SERVER_URL ? 'z. B. 7a-03' : 'dein Name', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
+  const pin = el('input', { placeholder: '4 Ziffern', inputmode: 'numeric', maxlength: '8', autocomplete: 'off' });
+  name.value = QS.get('u') || (last ? last.u : '');
+  const fb = el('div', { class: 'fb' + (msg ? ' err' : ''), html: msg || '' });
+  const go = el('button', { class: 'btn', html: 'Los geht’s! →' });
+  main.append(el('div', { class: 'card login' },
+    el('h1', '📋 Kompetenzraster Geometrie'),
+    el('p', { html: T('<b>Ortslinien und Dreiecke</b> – Vorbereitung auf die Klassenarbeit.<br>1. Schätze dich ein. 2. Lies die Erklärung. 3. Mache den Test: Fragen, Zeichnen am Tablet, Zeichnen im Heft (Foto). 4. Du bekommst eine Rückmeldung.') + '<br><span class="en">Rate yourself, read the explanation, take the test, get feedback.</span>' }),
+    el('label', SERVER_URL ? 'Benutzername <span class="en">(username – see your card)</span>' : 'Name <span class="en">(your name)</span>'), name,
+    el('label', 'PIN <span class="en">(' + (SERVER_URL ? 'see your card' : 'choose 4 digits and remember them') + ')</span>'), pin,
+    el('div', { style: 'height:.9rem' }), fb, el('div', { style: 'height:.6rem' }), go,
+    el('div', { class: 'guestbox' },
+      el('div', { html: '<b>Für Eltern und Gäste</b> · <span class="en">For parents and guests</span><br><span class="sm">Ohne Anmeldung: alle Erklärungen und Tests ansehen und ausprobieren. Es wird nichts gespeichert. <span class="en">No login needed – browse and try everything; nothing is saved.</span></span>' }),
+      el('button', { class: 'btn sec', html: '👀 Ohne Anmeldung ansehen', onclick: startGuest })),
+    el('p', { class: 'mut', style: 'font-size:.9rem;margin-bottom:0', html: 'Tipp: Unterstrichene Wörter kannst du antippen. Dann siehst du das Wort auf Englisch. 🇬🇧' + (SERVER_URL ? '' : '<br>Hinweis: Diese Seite ist nicht mit dem Server verbunden. Dein Fortschritt bleibt nur auf diesem Gerät.') })));
+  const bad = h => { ST = null; go.disabled = false; fb.className = 'fb err'; fb.innerHTML = h; };
+  async function submit() {
+    const u = { u: name.value.trim().toLowerCase().replace(/\s+/g, SERVER_URL ? '' : ' '), pin: pin.value.trim(), name: name.value.trim(), klasse: '' };
+    if (u.u.length < 2) return bad(SERVER_URL ? 'Bitte schreibe deinen Benutzernamen.' : 'Bitte schreibe deinen Namen.');
+    if (!/^\d{3,8}$/.test(u.pin)) return bad('Bitte schreibe deine PIN (nur Ziffern).');
+    let local = null; try { local = JSON.parse(localStorage.getItem(userKey(u))); } catch (e) { }
+    if (!SERVER_URL && local && local.user && local.user.pin !== u.pin) return bad('Die PIN ist falsch.');
+    ST = newState(u);
+    if (local && local.user && local.user.pin === u.pin) { Object.assign(ST, local); ST.user = Object.assign({}, local.user, { pin: u.pin }); }
+    if (SERVER_URL) {
+      go.disabled = true; fb.className = 'fb info'; fb.innerHTML = 'Einen Moment … ☁️';
+      let r = null;
+      try { r = await api({ action: 'login', u: u.u, p: u.pin, app: CONFIG.APP_ID, titel: CONFIG.TITEL, link: PAGE_LINK }); } catch (e) { r = null; }
+      if (r && r.ok === false) return bad({ login: 'Benutzername oder PIN ist falsch. <span class="en">(Wrong username or PIN.)</span>', gesperrt: 'Zu viele falsche Versuche. Warte 10 Minuten und frage deine Lehrkraft.', klasse: 'Diese Seite ist für deine Klasse noch nicht freigeschaltet. Frage deine Lehrkraft.' }[r.err] || 'Der Server meldet einen Fehler. Versuche es noch einmal.');
+      if (r && r.ok) {
+        ST.user.name = r.voll || r.name || u.u; ST.user.klasse = r.klasse || '';
+        const d = r.data && r.data.state;
+        if (d && (d.ts || 0) > (ST.ts || 0)) { const keep = ST.user, fotos = ST.fotos; Object.assign(ST, newState(keep), d); ST.user = keep; for (const k in fotos) if (!ST.fotos[k]) ST.fotos[k] = fotos[k]; }
+        cloud('ok');
+      } else {
+        if (!(local && local.user && local.user.pin === u.pin)) return bad('Keine Verbindung zum Server. Prüfe das Internet und versuche es noch einmal.');
+        cloud('err');
+      }
+      dirty = true;
+    }
+    saveLocal(); header(); showHome(); if (SERVER_URL) { sync(); retryFotos(); loadStats(); }
+  }
+  go.addEventListener('click', submit);
+  pin.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); });
+}
+
+function startGuest() {
+  ST = newState({ u: 'gast', pin: '', name: 'Gast (Eltern)', klasse: '', guest: true });
+  STATS = null; header(); showHome();
+}
+
+/* ---------- Startseite: das Kompetenzraster ---------- */
+function rateButtons(t, onDone) {
+  const w = el('div', { class: 'rate' });
+  [1, 2, 3].forEach(v => {
+    const b = el('button', { class: 'rb' + (ST.rate[t.id] === v ? ' on' : ''), title: RATE[v][1], html: `<span>${RATE[v][0]}</span><small>${RATE[v][1]}</small>` });
+    b.addEventListener('click', e => {
+      e.stopPropagation(); ST.rate[t.id] = v; (ST.rateLog[t.id] = ST.rateLog[t.id] || []).push([Date.now(), v]); save();
+      w.querySelectorAll('.rb').forEach((x, i) => x.classList.toggle('on', i + 1 === v)); if (onDone) onDone(v);
+    });
+    w.append(b);
+  });
+  return w;
+}
+function showHome() {
+  LEARN_T = null; window.scrollTo(0, 0);
+  const main = $('#main'); main.innerHTML = '';
+  const rated = TOPICS.filter(t => ST.rate[t.id]).length, tested = TOPICS.filter(t => tries(t.id).length).length, ok = TOPICS.filter(t => bestPct(t.id) >= 85).length;
+  main.append(el('div', { class: 'card hero' },
+    el('div', { style: 'flex:1;min-width:260px', html: T(`<h2 style="margin:0 0 .3rem">📋 Mein Kompetenzraster: Ortslinien und Dreiecke</h2>`) + `<div class="mut">${T('So arbeitest du:')} <b>①</b> ${T('Schätze dich bei jedem Thema ein')} (😟 🙂 😀). <b>②</b> ${T('Tippe auf ein Thema: Erklärung → Test → Rückmeldung.')} <b>③</b> ${T('Wiederhole, bis alles grün ist.')}</div>` }),
+    el('div', { class: 'stats3' }, el('div', { html: `<b>${rated}/8</b><span>eingeschätzt</span>` }), el('div', { html: `<b>${tested}/8</b><span>getestet</span>` }), el('div', { html: `<b>${ok}/8</b><span>sicher ✅</span>` }))));
+  if (ST.user.guest) main.append(el('div', { class: 'card guestinfo', html:
+    '<h3 style="margin-top:0">👀 Ansicht für Eltern und Gäste</h3>' +
+    '<p>Auf dieser Seite bereiten sich die Schülerinnen und Schüler der Klasse 7 auf die Klassenarbeit <b>Geometrie: Ortslinien und Dreiecke</b> vor. Zu jedem der 8 Themen gibt es eine Erklärung, einen Test mit Zeichenaufgaben am Tablet und eine Aufgabe im Heft. Die Spalte „Buch · Arbeitsheft“ zeigt die passenden Übungsseiten. Sie können alles öffnen und ausprobieren – im Gastmodus wird <b>nichts gespeichert</b> und nichts an die Lehrkraft gesendet.</p>' +
+    '<p class="en" style="font-size:.95em">This is the revision page for the Year 7 maths test on <b>geometry: loci and triangles</b>. Each of the 8 topics has an explanation, a short test (including constructions on the tablet) and a task for the exercise book. The column “Buch · Arbeitsheft” lists the matching practice pages in the textbook and workbook. Tip: ask your child to explain one topic to you – explaining is excellent practice. In guest mode nothing is saved or sent to the teacher.</p>' }));
+  else if (rated < TOPICS.length) main.append(el('div', { class: 'fb info', style: 'margin-bottom:.8rem', html: T(`👉 <b>Zuerst:</b> Wie gut bist du vorbereitet? Schätze dich bei <b>allen 8 Themen</b> ein. Danach kannst du die Themen öffnen.`) }));
+  const tab = el('div', { class: 'raster' });
+  tab.append(el('div', { class: 'rh' }, el('div', 'Ich kann …'), el('div', 'Buch · Arbeitsheft'), el('div', 'Meine Einschätzung'), el('div', 'Test'), el('div', '')));
+  TOPICS.forEach((t, i) => {
+    const l = lastTry(t.id), tr = tries(t.id);
+    const testCell = el('div', { class: 'tc' });
+    if (l) {
+      const bp = bestPct(t.id), lp = Math.round(100 * l.sc / l.mx), prev = tr.length > 1 ? Math.round(100 * tr[tr.length - 2].sc / tr[tr.length - 2].mx) : null;
+      testCell.innerHTML = `<span class="${LVL[l.lvl][0]}">${lp} %</span> ${prev != null ? (lp > prev ? '<b class="up">▲</b>' : lp < prev ? '<b class="down">▼</b>' : '＝') : ''}<div class="mut sm">${tr.length}× · bester ${bp} % · ${mmss(l.sec)} min ${ST.fotos[t.id] ? '· 📷✅' : '· 📷–'}</div>`;
+    } else testCell.innerHTML = '<span class="mut">noch kein Test</span>';
+    const open = el('button', { class: 'btn small', html: 'Öffnen ▸' });
+    const row = el('div', { class: 'rr' + (l ? ' lv-' + l.lvl : '') },
+      el('div', { class: 'kc', html: `<span class="ti">${t.icon} ${t.id.slice(1)}. ${t.short}</span><span>${T(t.kann)}</span>` }),
+      el('div', { class: 'pc', html: `<span><b>Buch</b> ${t.buch}</span><span><b>AH</b> ${t.ah}</span>` }),
+      rateButtons(t, () => { if (TOPICS.every(x => ST.rate[x.id]) && rated < TOPICS.length) showHome(); }), testCell, open);
+    open.addEventListener('click', () => {
+      if (!ST.rate[t.id] && !ST.user.guest) { row.querySelector('.rate').classList.add('nudge'); setTimeout(() => row.querySelector('.rate').classList.remove('nudge'), 700); const n = row.querySelector('.need') || el('div', { class: 'need fb err', html: 'Schätze dich zuerst ein: 😟, 🙂 oder 😀.' }); row.append(n); return; }
+      showTopic(t.id);
+    });
+    tab.append(row);
+  });
+  main.append(tab);
+  main.append(el('div', { class: 'card', style: 'margin-top:1rem', html: T('<b>Training und Test im Buch:</b> S. 54–57 · <b>Arbeitsheft:</b> Training S. 26–27.<br><b>Für die Klassenarbeit brauchst du:</b> Geodreieck, Zirkel, spitze Bleistifte, einen Stift zum Schreiben. Beschrifte alle Zeichnungen. Lass die Hilfslinien stehen.') }));
+  main.append(el('p', { class: 'mut', style: 'margin-top:1rem', html: ST.user.guest ? 'Gastmodus: Nichts wird gespeichert. Schülerinnen und Schüler melden sich bitte mit ihrer Zugangskarte an.' : SERVER_URL ? 'Dein Fortschritt und deine Fotos werden automatisch gespeichert. Deine Lehrkraft kann sie sehen. Der Zeitvergleich mit der Klasse ist anonym.' : 'Dein Fortschritt wird auf diesem Gerät gespeichert.' }));
+}
+
+/* ---------- Thema: ① Erklärung · ② Test · ③ Ergebnis ---------- */
+function showTopic(id, tab) {
+  const t = topic(id), main = $('#main'); main.innerHTML = ''; window.scrollTo(0, 0); LEARN_T = null;
+  main.append(el('div', { class: 'crumb' }, el('button', { class: 'btn sec small', html: '← Kompetenzraster', onclick: showHome }), el('h2', `${t.icon} ${t.short}`)));
+  main.append(el('div', { class: 'kann', html: T(`<b>Ich kann …</b> ${t.kann.replace(/^Ich kann /, '')}<br><span class="mut">Buch ${t.buch} · AH ${t.ah}</span>`) }));
+  const tabs = el('div', { class: 'phases' }), body = el('div'); main.append(tabs, body);
+  const has = tries(id).length > 0;
+  const B = { learn: el('button', { class: 'ph', html: '① Erklärung 📖' }), test: el('button', { class: 'ph', html: '② Test 📝' }), res: el('button', { class: 'ph', html: '③ Ergebnis 📊' }) };
+  if (!has) B.res.disabled = true;
+  Object.values(B).forEach(b => tabs.append(b));
+  const show = k => { if (k === 'res') B.res.disabled = false; Object.entries(B).forEach(([n, b]) => b.classList.toggle('on', n === k)); body.innerHTML = ''; LEARN_T = null; window.scrollTo({ top: 0, behavior: 'smooth' }); ({ learn: showLearn, test: showTestIntro, res: showResult })[k](t, body, show); };
+  B.learn.onclick = () => show('learn'); B.test.onclick = () => show('test'); B.res.onclick = () => { if (!B.res.disabled) show('res'); };
+  show(tab || (has ? 'res' : 'learn'));
+}
+function showLearn(t, host, show) {
+  LEARN_T = t.id; ST.seen[t.id] = Date.now(); saveLocal(); dirty = true;
+  const box = el('div', { class: 'learn' }); host.append(box); t.learn(box);
+  host.append(el('div', { class: 'card donebox', style: 'text-align:center' }, el('p', { html: T('Hast du alles verstanden? Dann teste dein Wissen. Der Test misst auch deine <b>Zeit</b>.') }), el('button', { class: 'btn', html: 'Weiter zum Test → ②', onclick: () => show('test') })));
+}
+function showTestIntro(t, host, show) {
+  const n = t.items().length, l = lastTry(t.id);
+  const card = el('div', { class: 'card', style: 'max-width:780px;margin:0 auto;display:grid;gap:.7rem' });
+  card.append(el('h3', '📝 Test: ' + t.short), el('div', { html: T(`Der Test hat <b>${n} Aufgaben</b> (${t.max} Punkte) und danach eine <b>Aufgabe im Heft</b> mit Foto.<br>• Bei jeder Aufgabe hast du <b>einen</b> Versuch. Beim Zeichnen bekommst du Hinweise – aber jeder Fehlversuch kostet Punkte.<br>• Die <b>Zeit</b> läuft bei jeder Aufgabe. Arbeite genau <b>und</b> zügig.<br>• Die Zahlen sind bei jedem Test neu.`) + '<br><span class="en">One try per task. Your time is measured. Numbers change every time.</span>' }));
+  if (testLocked(t)) {
+    card.append(el('div', { class: 'fb err', html: T('🔒 Beim letzten Test warst du noch nicht sicher. Sieh dir zuerst die <b>Erklärung ①</b> noch einmal an. Dann darfst du den Test wiederholen.') }), el('button', { class: 'btn', html: '① Zur Erklärung', onclick: () => show('learn') }));
+  } else {
+    if (l) card.append(el('div', { class: 'fb info', html: `Dein letzter Versuch: <b>${Math.round(100 * l.sc / l.mx)} %</b> in ${mmss(l.sec)} min. Kannst du dich verbessern? 💪` }));
+    card.append(el('button', { class: 'btn', html: 'Test starten ▶', onclick: () => { host.innerHTML = ''; runTest(t, host, show); } }));
+  }
+  host.append(card);
+}
+
+/* Stoppuhr, die nur läuft, wenn die Seite sichtbar ist */
+function Clock() { let acc = 0, t0 = document.visibilityState === 'visible' ? performance.now() : null; const vis = () => { if (document.visibilityState === 'hidden') { if (t0 != null) { acc += performance.now() - t0; t0 = null; } } else if (t0 == null) t0 = performance.now(); }; document.addEventListener('visibilitychange', vis); return { stop() { vis(); if (t0 != null) acc += performance.now() - t0; t0 = null; document.removeEventListener('visibilitychange', vis); return Math.max(1, Math.round(acc / 1000)); } }; }
+
+function runTest(t, host, show) {
+  const items = t.items(), tr = { t: Date.now(), sc: 0, mx: items.reduce((s, i) => s + i.pts, 0), sec: 0, heft: 0, q: {}, rate: ST.rate[t.id] || 0 };
+  const bar = el('div', { class: 'tbar' }), stage = el('div'); host.append(bar, stage);
+  const marks = items.map(() => el('i')); bar.append(el('span', { class: 'mut', html: 'Fortschritt:' }), ...marks, el('i', { class: 'h', title: 'Heft', html: '📄' }));
+  let i = 0;
+  function next() {
+    stage.innerHTML = ''; window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (i >= items.length) return heftPhase();
+    const it = items[i]; marks.forEach((m, k) => m.classList.toggle('cur', k === i));
+    stage.append(el('div', { class: 'qhead', html: `Aufgabe ${i + 1} von ${items.length} <span class="mut">· ${KIND[it.kind]} · ${it.pts} P.</span>` }));
+    const h = el('div'); stage.append(h);
+    const clock = Clock(); let done = false;
+    it.render(h, pts => {
+      if (done) return; done = true; const sec = clock.stop();
+      tr.q[it.id] = [pts, it.pts, sec, it.kind]; tr.sc += pts; tr.sec += sec;
+      marks[i].className = pts >= it.pts ? 'ok' : pts > 0 ? 'mid' : 'bad';
+      const w = el('div', { class: 'row', style: 'justify-content:flex-end;margin-top:.8rem' }, el('button', { class: 'btn', html: i + 1 < items.length ? 'Nächste Aufgabe →' : 'Weiter: im Heft zeichnen 📄', onclick: () => { i++; next(); } }));
+      stage.append(w); w.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+  function heftPhase() {
+    marks.forEach(m => m.classList.remove('cur')); bar.lastChild.classList.add('cur');
+    const clock = Clock();
+    const checks = t.heft.checks.concat(['Ich habe mit <b>Bleistift</b>, Zirkel und Geodreieck gezeichnet.']).map(c => el('label', { class: 'chk' }, el('input', { type: 'checkbox' }), el('span', { html: T(c) })));
+    const fp = fotoBox(t.id, ok => { fin.disabled = false; fin.innerHTML = 'Fertig – Ergebnis ansehen 📊'; });
+    const fin = el('button', { class: 'btn', html: 'Fertig – Ergebnis ansehen 📊' });
+    const skip = el('button', { class: 'btn sec small', html: 'Ich kann jetzt kein Foto machen – später nachreichen' });
+    const end = () => { tr.heft = clock.stop(); finish(t, tr); show('res'); };
+    fin.addEventListener('click', end); skip.addEventListener('click', end);
+    stage.append(el('div', { class: 'two' },
+      el('div', { class: 'card heftcard' }, el('h3', '📄 Jetzt im Heft'), el('div', { class: 'merk', html: '<b class="t">Aufgabe</b>' + T(t.heft.aufgabe) }), el('p', { class: 'mut', html: T('Nimm dein Heft, einen spitzen Bleistift, den Zirkel und das Geodreieck. Arbeite sauber. Lass die Hilfslinien stehen.') + '<br><span class="en">Do this task in your exercise book. Then take a photo.</span>' })),
+      el('div', { class: 'panel' }, el('div', { class: 'box' }, el('b', 'Checkliste'), ...checks), fp, fin, skip)));
+  }
+  next();
+}
+function finish(t, tr) {
+  const r = rating(t, tr); tr.lvl = r.lvl;
+  const list = ST.tries[t.id] = ST.tries[t.id] || [];
+  if (!list.length) ST.vergleich[t.id] = { s: tr.sec, p: r.pct, q: Object.fromEntries(Object.entries(tr.q).map(([k, v]) => [k, v[2]])) };
+  list.push(tr); if (list.length > 10) list.splice(1, 1);        // ersten Versuch immer behalten
+  save(); sync();
+}
+
+/* ---------- ③ Ergebnis und Rückmeldung ---------- */
+function showResult(t, host, show) {
+  const tr = tries(t.id); if (!tr.length) return show('learn');
+  const l = tr[tr.length - 1], r = rating(t, l), prev = tr.length > 1 ? tr[tr.length - 2] : null;
+  const wrap = el('div', { class: 'res' }); host.append(wrap);
+  // Kopf
+  wrap.append(el('div', { class: 'card hero lv-' + r.lvl },
+    el('div', { class: 'big', html: `${r.pct} %` }),
+    el('div', { style: 'flex:1;min-width:240px' }, el('div', { html: `<b>${l.sc} von ${l.mx} Punkten</b> · Zeit: <b>${mmss(l.sec)} min</b> <span class="mut">(+ Heft ${mmss(l.heft || 0)} min)</span>` }), el('div', { class: 'bar', html: `<i style="width:${r.pct}%"></i>` }), el('div', { class: 'mut sm', html: `Versuch ${tr.length} · ${new Date(l.t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}` }))));
+  // Empfehlung
+  const rec = el('div', { class: 'card rec lv-' + r.lvl, html: `<h3>${r.head}</h3>${T(r.txt)}` }); wrap.append(rec);
+  // Selbsteinschätzung vs. Ergebnis
+  const rt = ST.rate[t.id];
+  if (rt) {
+    let s = '';
+    if (rt === 3 && r.pct < 60) s = 'Du hast dich als <b>sicher</b> 😀 eingeschätzt – der Test zeigt aber noch Lücken. Gut, dass du es jetzt weißt!';
+    else if (rt === 1 && r.pct >= 85) s = 'Du hast dich als <b>unsicher</b> 😟 eingeschätzt – aber du kannst schon viel! Du bist besser, als du denkst. 💪';
+    else if (rt === 3 && r.pct >= 85) s = 'Deine Einschätzung 😀 passt zum Ergebnis. 👍';
+    else s = `Deine Einschätzung: ${RATE[rt][0]} ${RATE[rt][1]}. Passt sie noch? Du kannst sie hier ändern:`;
+    wrap.append(el('div', { class: 'card' }, el('div', { html: T(s) }), rateButtons(t, () => { }), el('div', { class: 'mut sm', html: 'Ändere deine Einschätzung, wenn du dich jetzt anders fühlst.' })));
+  }
+  // Zeitvergleich
+  const zc = el('div', { class: 'card' }); wrap.append(zc);
+  const drawTime = () => {
+    const ref = refFor(t); zc.innerHTML = '<h3>⏱ Deine Zeit</h3>';
+    const mx = Math.max(l.sec, ref.q3 || ref.sec, ref.sec) * 1.25, X = s => Math.min(100, 100 * s / mx);
+    const band = ref.n ? `<div class="band" style="left:${X(ref.q1)}%;width:${Math.max(1, X(ref.q3) - X(ref.q1))}%"></div>` : '';
+    const tx = x => `transform:translateX(${x < 12 ? '0' : x > 88 ? '-100%' : '-50%'})`;
+    zc.append(el('div', { class: 'tline', html: band + `<div class="med" style="left:${X(ref.sec)}%"><span style="${tx(X(ref.sec))}">${ref.n ? 'Klasse (Median)' : 'Richtwert'} ${mmss(ref.sec)}</span></div><div class="me" style="left:${X(l.sec)}%"><span style="${tx(X(l.sec))}">du ${mmss(l.sec)}</span></div>` }));
+    let s;
+    if (ref.n) s = `Vergleich mit ${ref.klasse ? 'deiner Klasse' : 'allen Klassen'} (anonym, ${ref.n} Schüler:innen, jeweils der <b>erste</b> Versuch). Die meisten brauchen ${mmss(ref.q1)} bis ${mmss(ref.q3)} min.` + (ref.p != null ? ` Die Hälfte hatte mindestens <b>${ref.p} %</b>.` : '');
+    else s = ST.user.guest ? 'Im Gastmodus gibt es keinen Vergleich mit der Klasse. Du siehst einen Richtwert.' : STATS === false ? 'Der Zeitvergleich mit der Klasse ist noch nicht eingeschaltet (Server-Update). Du siehst einen Richtwert.' : 'Noch zu wenige Ergebnisse für einen anonymen Vergleich mit der Klasse. Du siehst einen Richtwert.';
+    zc.append(el('div', { class: 'mut', html: s }));
+    const rr = l.sec / ref.sec;
+    zc.append(el('div', { html: rr > 1.5 ? '🐢 Du warst deutlich <b>langsamer</b>. Übe die Konstruktionen, bis die Schritte automatisch gehen.' : rr < .6 ? '⚡ Du warst sehr <b>schnell</b>. Achte darauf, genau zu lesen und sauber zu zeichnen.' : '👍 Dein Tempo passt.' }));
+    // Tabelle pro Aufgabe
+    const tb = el('table', { class: 'qt' }); tb.append(el('tr', '<th>Aufgabe</th><th>Punkte</th><th>deine Zeit</th><th>' + (ref.n ? 'Klasse' : '') + '</th><th></th>'));
+    Object.entries(l.q).forEach(([k, [p, m, s2, kd]], i) => {
+      const med = ref.q && ref.q[k];
+      tb.append(el('tr', { class: p >= m ? 'ok' : p > 0 ? 'mid' : 'bad', html: `<td>${i + 1}. ${KIND[kd] || k}</td><td>${p} / ${m}</td><td>${mmss(s2)}</td><td>${med ? mmss(med) : ''}</td><td>${med && s2 > 2 * med ? '🐢' : ''}${p < m ? ' 🔁' : ''}</td>` }));
+    });
+    zc.append(tb, el('div', { class: 'mut sm', html: '🔁 = noch einmal üben · 🐢 = mehr als doppelt so lange wie die Klasse' }));
+  };
+  drawTime(); if (SERVER_URL && STATS !== false) loadStats().then(drawTime);
+  // Verlauf
+  const vc = el('div', { class: 'card' }, el('h3', '📈 Mein Verlauf')); wrap.append(vc);
+  if (prev) {
+    const dp = r.pct - Math.round(100 * prev.sc / prev.mx), ds = l.sec - prev.sec;
+    vc.append(el('div', { class: 'fb ' + (dp > 0 ? 'ok' : dp < 0 ? 'err' : 'info'), html: (dp > 0 ? `🎉 Du bist um <b>${dp} Prozentpunkte besser</b> geworden` : dp < 0 ? `Du bist um ${-dp} Prozentpunkte schlechter als beim letzten Mal` : 'Gleiches Ergebnis wie beim letzten Mal') + (ds < -10 ? ` und <b>${mmss(-ds)} min schneller</b>.` : ds > 10 ? ` und ${mmss(ds)} min langsamer.` : '.') }));
+  } else vc.append(el('div', { class: 'mut', html: 'Das war dein erster Versuch. Beim nächsten Mal siehst du hier, ob du besser geworden bist.' }));
+  const W = 560, H = 150, n = tr.length, bw = Math.min(60, (W - 40) / n - 10);
+  let svg = `<svg viewBox="0 0 ${W} ${H + 34}" class="hist">`;
+  tr.forEach((x, k) => { const p = Math.round(100 * x.sc / x.mx), hh = H * p / 100, xx = 30 + k * (bw + 10); svg += `<rect x="${xx}" y="${H - hh}" width="${bw}" height="${hh}" rx="5" class="lv-${x.lvl || 'gelb'}"/><text x="${xx + bw / 2}" y="${H - hh - 5}" text-anchor="middle">${p}%</text><text x="${xx + bw / 2}" y="${H + 16}" text-anchor="middle" class="s">${k + 1}.</text><text x="${xx + bw / 2}" y="${H + 30}" text-anchor="middle" class="s">${mmss(x.sec)}</text>`; });
+  svg += `<line x1="24" x2="${W}" y1="${H - H * .85}" y2="${H - H * .85}" class="goal"/><text x="${W - 4}" y="${H - H * .85 - 4}" text-anchor="end" class="s">85 % = sicher</text></svg>`;
+  vc.append(el('div', { html: svg }));
+  // Foto
+  if (!ST.fotos[t.id] && !ST.user.guest) wrap.append(el('div', { class: 'card' }, el('h3', '📷 Foto vom Heft fehlt noch'), el('div', { class: 'mut', html: T(t.heft.aufgabe) }), fotoBox(t.id, () => { })));
+  // Aktionen
+  const locked = testLocked(t);
+  wrap.append(el('div', { class: 'row', style: 'margin-top:1rem' },
+    el('button', { class: 'btn' + (r.lvl === 'gruen' ? ' sec' : ''), html: '① Erklärung wiederholen', onclick: () => show('learn') }),
+    el('button', { class: 'btn' + (r.lvl === 'gruen' ? ' sec' : ''), html: locked ? '🔒 Test wiederholen (erst Erklärung)' : '↻ Test wiederholen', onclick: () => show(locked ? 'learn' : 'test') }),
+    el('button', { class: 'btn' + (r.lvl === 'gruen' ? '' : ' sec'), html: 'Zum Kompetenzraster →', onclick: showHome })));
+}
+
+/* ---------- Foto vom Heft → Google Drive (über Code.gs) ---------- */
+function fotoBox(key, onOk) {
+  if (ST.user.guest) return el('div', { class: 'box', html: '📷 <b>Foto vom Heft</b><div class="mut sm">Im Gastmodus kann kein Foto gesendet werden. Die Schülerinnen und Schüler fotografieren hier ihre Heftseite für die Lehrkraft.</div>' });
+  const have = ST.fotos[key], pend = pendGet()[key];
+  const status = el('div', { class: 'fb ' + (have || pend ? 'info' : ''), html: pend ? '⏳ Dein Foto wartet auf Internet. Es wird automatisch gesendet.' : have ? `✅ Foto gesendet (${new Date(have.t).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}). Ein neues Foto ersetzt das alte.` : '' });
+  const inp = el('input', { type: 'file', accept: 'image/*', capture: 'environment', style: 'display:none' });
+  const shot = el('div', { class: 'shot' }), fb2 = el('div', { class: 'fb' });
+  const take = el('button', { class: 'btn', html: '📷 Foto aufnehmen' }), send = el('button', { class: 'btn', html: '⬆️ Foto senden', hidden: '' });
+  let data = null;
+  take.addEventListener('click', () => inp.click());
+  inp.addEventListener('change', async () => {
+    const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+    say(fb2, 'info', 'Das Foto wird vorbereitet …');
+    try { data = await compress(f); } catch (e) { say(fb2, 'err', 'Das Bild konnte nicht gelesen werden. Versuche es noch einmal.'); return; }
+    shot.innerHTML = ''; shot.append(el('img', { src: data, alt: 'Foto von deinem Heft' }));
+    say(fb2, 'info', 'Ist alles gut zu sehen und scharf? Dann tippe auf <b>Foto senden</b>.'); take.innerHTML = '📷 Neues Foto'; take.className = 'btn sec'; send.hidden = false;
+  });
+  send.addEventListener('click', async () => {
+    if (!data) return; send.disabled = take.disabled = true; say(fb2, 'info', '⏳ Das Foto wird gesendet …');
+    const r = await sendFoto(key, data); send.disabled = take.disabled = false;
+    if (r === 'ok' || r === 'local') { send.hidden = true; data = null; status.className = 'fb'; status.innerHTML = ''; say(fb2, 'ok', r === 'ok' ? '✅ Das Foto ist angekommen. Deine Lehrkraft kann es sehen.' : '✅ Gespeichert (nur auf diesem Gerät).'); onOk && onOk(); }
+    else if (r === 'later') { send.hidden = true; data = null; say(fb2, 'info', '📶 Kein Internet. Das Foto wird <b>automatisch gesendet</b>, sobald Internet da ist.'); onOk && onOk(); }
+    else say(fb2, 'err', r);
+  });
+  return el('div', { class: 'box', style: 'display:grid;gap:.5rem' }, el('b', '📷 Foto von deinem Heft'), el('div', { class: 'mut sm', html: 'Heft flach hinlegen · Tablet gerade darüber · gutes Licht, kein Schatten · die ganze Zeichnung ist zu sehen.' }), status, el('div', { class: 'row' }, take, send), inp, shot, fb2);
+}
+const pendKey = () => LS + ':fotos:' + String(ST.user.u).toLowerCase();
+function pendGet() { try { return JSON.parse(localStorage.getItem(pendKey())) || {}; } catch (e) { return {}; } }
+function pendSet(m) { try { if (Object.keys(m).length) localStorage.setItem(pendKey(), JSON.stringify(m)); else localStorage.removeItem(pendKey()); return true; } catch (e) { return false; } }
+let fotoBusy = false;
+async function sendFoto(key, data) {
+  if (!SERVER_URL) { ST.fotos[key] = { t: Date.now(), lokal: 1 }; save(); return 'local'; }
+  let r = null;
+  try { r = await api({ action: 'photo', u: ST.user.u, p: ST.user.pin, app: CONFIG.APP_ID, titel: CONFIG.TITEL, link: PAGE_LINK, key, data, sum: summary() }); } catch (e) { r = null; }
+  const m = pendGet();
+  if (r && r.ok) { ST.fotos[key] = { id: r.id, t: Date.now() }; delete m[key]; pendSet(m); save(); return 'ok'; }
+  if (r && r.ok === false) return 'Der Server hat das Foto nicht angenommen (' + (r.err || 'Fehler') + '). Frage deine Lehrkraft.';
+  m[key] = data; return pendSet(m) ? 'later' : 'Kein Internet – und auf dem Gerät ist kein Platz für das Foto. Versuche es später noch einmal.';
+}
+async function retryFotos() {
+  if (!ST || !SERVER_URL || fotoBusy) return; const m = pendGet(), ks = Object.keys(m); if (!ks.length) return;
+  fotoBusy = true;
+  try { for (const k of ks) { if (await sendFoto(k, m[k]) !== 'ok') break; } } finally { fotoBusy = false; }
+}
+setInterval(retryFotos, 30000);
+window.addEventListener('online', retryFotos);
+
+/* ---------- Start ---------- */
+$('#brand').addEventListener('click', () => { if (ST) showHome(); });
+$('#logout').addEventListener('click', () => { if (ST) { saveLocal(); sync(); } showLogin(); });
+if (QS.get('eltern') != null || QS.get('gast') != null) startGuest(); else showLogin();
+
+</script>
+</body>
+</html>
