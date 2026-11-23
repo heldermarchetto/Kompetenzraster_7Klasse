@@ -836,6 +836,7 @@ function sketchItem(id, cfg) {
     host.append(el('div', { class: 'two draw' }, left, right));
     const sk = Sketch(left, cfg);
     right.append(el('div', { class: 'box', html: T(cfg.aufgabe) }));
+    if (cfg.plan) right.append(el('div', { class: 'box', html: cfg.plan }));
     if (cfg.tipp) right.append(el('div', { class: 'box mut', html: T('💡 ' + cfg.tipp) }));
     right.append(el('div', { class: 'mut sm', html: 'Wenn du fertig bist, tippe unten auf „Weiter“. Deine Konstruktion wird am Ende geprüft.' }));
     let inp = null;
@@ -1080,6 +1081,21 @@ function mkSchatz() {
 }
 
 /* ---------- Dreiecke ---------- */
+/* Planfigur: Skizze mit den gegebenen Größen (rot). g = { a:'4 cm', b:…, c:…, 'α':'50°', 'β':…, 'γ':… } */
+function planfig(g) {
+  const A = [34, 84], B = [176, 84], C = [118, 20], R = '#d6336c', N = '#334';
+  const side = (P, Q, k, dx, dy, anc) => { const on = g[k] != null; return `<line x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="${on ? R : N}" stroke-width="${on ? 3.2 : 1.4}"/>` +
+    `<text x="${(P[0] + Q[0]) / 2 + dx}" y="${(P[1] + Q[1]) / 2 + dy}" fill="${on ? R : N}" font-size="12" font-weight="${on ? 700 : 400}" text-anchor="${anc}">${k}${on ? ' = ' + g[k] : ''}</text>`; };
+  const ang = (P, Q1, Q2, k, lx, ly, anc) => { if (g[k] == null) return ''; const r = 15, u = Q => { const d = Math.hypot(Q[0] - P[0], Q[1] - P[1]); return [P[0] + (Q[0] - P[0]) / d * r, P[1] + (Q[1] - P[1]) / d * r]; };
+    const p1 = u(Q1), p2 = u(Q2); return `<path d="M${P[0]},${P[1]} L${p1[0].toFixed(1)},${p1[1].toFixed(1)} A${r},${r} 0 0 0 ${p2[0].toFixed(1)},${p2[1].toFixed(1)} Z" fill="${R}" fill-opacity=".25" stroke="${R}" stroke-width="1.6"/>` +
+      `<text x="${lx}" y="${ly}" fill="${R}" font-size="11" font-weight="700" text-anchor="${anc}">${k} = ${g[k]}</text>`; };
+  return `<div class="mut sm" style="margin-bottom:2px">📝 <b>Planfigur</b> (Skizze – rot = gegeben):</div><svg viewBox="0 0 210 100" style="width:100%;max-width:280px;display:block" role="img" aria-label="Planfigur">` +
+    side(A, B, 'c', 0, 13, 'middle') + side(A, C, 'b', -7, -3, 'end') + side(B, C, 'a', 7, -3, 'start') +
+    ang(A, B, C, 'α', 52, 79, 'start') + ang(B, C, A, 'β', 158, 79, 'end') + ang(C, A, B, 'γ', 118, 52, 'middle') +
+    `<text x="20" y="97" font-size="13" font-weight="700" fill="${N}">A</text><text x="180" y="97" font-size="13" font-weight="700" fill="${N}">B</text><text x="113" y="14" font-size="13" font-weight="700" fill="${N}">C</text></svg>` +
+    `<div class="mut sm">a liegt gegenüber von A (a = BC), b gegenüber von B (b = AC), c gegenüber von C (c = AB).</div>`;
+}
+const rayAt = (K, P) => K.lines().filter(o => o.k === 'ray' && V.dist(o.a, P) < TOL);
 function findAB(K, A, c) { const s = K.segsFrom(A).find(x => Math.abs(V.dist(A, x.end) - c) < TOL); return s ? { seg: s.o, B: s.end } : null; }
 const ABtxt = c => `Zeichne die <b>Strecke AB</b>: Sie beginnt bei A und ist genau ${cm(c)} lang (nach rechts).`;
 function mkSSS() {
@@ -1091,7 +1107,9 @@ function mkSSS() {
     given(G) { G.pt('A', A0, { x: -.6, y: .45 }); },
     check(K) {
       const ab = findAB(K, A0, c0); if (!ab) return ABtxt(c0);
-      const B = ab.B; if (!K.circleAt(A0, b0)) return `Die Seite b ist die Strecke AC. Zeichne den Kreis um A mit r = b = ${cm(b0)}.`;
+      const B = ab.B;
+      if (!K.circleAt(A0, b0) && K.circleAt(A0, a)) return `Du hast um A den Kreis mit r = a = ${cm(a)} gezeichnet. Aber a = BC liegt <b>gegenüber</b> von A. Um A gehört der Kreis mit r = <b>b</b> = ${cm(b0)} (b = AC), um B der Kreis mit r = <b>a</b>.`;
+      if (!K.circleAt(A0, b0)) return `Die Seite b ist die Strecke AC. Zeichne den Kreis um A mit r = b = ${cm(b0)}.`;
       if (!K.circleAt(B, a)) return `Die Seite a ist die Strecke BC. Zeichne den Kreis um B mit r = a = ${cm(a)}.`;
       const Cx = xCC(A0, b0, B, a).find(p => K.pointAt(p) || (K.seg(A0, p) && K.seg(B, p)));
       if (!Cx) return 'Die zwei Kreise schneiden sich. Markiere einen Schnittpunkt als Punkt C.';
@@ -1112,8 +1130,10 @@ function mkSWS() {
       const ab = findAB(K, A0, c0); if (!ab) return ABtxt(c0);
       const u = V.unit(V.sub(ab.B, A0)), cand = [1, -1].map(s => { const d = rotD(u, al, s); return { d, C: V.add(A0, V.mul(d, b0)) }; });
       const hit = cand.find(x => K.rayFrom(A0, x.d) || K.seg(A0, x.C));
+      if (!hit && rayAt(K, ab.B).length) return `Der Winkel α liegt <b>bei A</b> (zwischen c und b) – nicht bei B. Zeichne α = ${al}° bei A.`;
       if (!hit) { const any = K.lines().find(o => o.k === 'ray' && V.dist(o.a, A0) < TOL); return any && any.arc ? `Dein Winkel bei A ist ${any.arc.ang}°. Er soll α = ${al}° sein.` : `Zeichne bei A den Winkel α = ${al}° (Werkzeug <b>Winkel</b>, Finger auf A).`; }
       const Cx = hit.C;
+      if (!K.pointAt(Cx) && !K.seg(A0, Cx) && K.circleAt(ab.B, b0)) return `Du hast den Kreis um <b>B</b> mit r = ${cm(b0)} gezeichnet. Aber b = AC liegt gegenüber von B – b beginnt bei <b>A</b>. Zeichne den Kreis um A mit r = ${cm(b0)}. <span class="mut">(Mit dem Kreis um B wäre es eine SsW-Konstruktion – oft trifft der Kreis den Schenkel dann gar nicht.)</span>`;
       if (!K.pointAt(Cx) && !K.seg(A0, Cx)) return `Trage auf dem neuen Schenkel b = ${cm(b0)} ab: Kreis um A mit r = ${cm(b0)}, dann den Schnittpunkt als Punkt C markieren.`;
       if (!K.seg(ab.B, Cx)) return 'Verbinde B mit C (Werkzeug <b>Strecke</b>).';
       [ab.seg, K.seg(ab.B, Cx)].forEach(o => K.mark(o, 'res')); K.label(V.add(ab.B, { x: .2, y: .5 }), 'B'); K.label(V.add(Cx, { x: .15, y: -.3 }), 'C'); return null;
@@ -1134,6 +1154,7 @@ function mkWSW() {
       const B = ab.B, u = V.unit(V.sub(B, A0));
       const cand = [1, -1].map(s => { const dA = rotD(u, al, s), dB = rotD(V.mul(u, -1), be, -s); return { dA, dB, C: xLL(Ln(A0, dA), Ln(B, dB)) }; });
       const hA = cand.filter(x => K.rayFrom(A0, x.dA));
+      if (!hA.length && rayAt(K, B).some(o => o.arc && Math.abs(o.arc.ang - al) < 1.5)) return `Du hast α = ${al}° bei <b>B</b> gezeichnet. α liegt bei <b>A</b>, β = ${be}° liegt bei B.`;
       if (!hA.length) return `Zeichne bei A den Winkel α = ${al}° (Werkzeug <b>Winkel</b>, Finger auf A).`;
       const h = hA.find(x => K.rayFrom(B, x.dB));
       if (!h) return `Zeichne bei B den Winkel β = ${be}° – auf der <b>gleichen Seite</b> von AB wie α (Finger auf B).`;
@@ -1145,7 +1166,7 @@ function mkWSW() {
     final: 'Gegeben waren eine Seite und die zwei Winkel an dieser Seite: <b>WSW</b>.' };
 }
 function mkHC() {
-  const A0 = { x: 3, y: 7.6 }, c0 = pick([5, 6, 7]), hc = pick([2.5, 3, 3.5]), b0 = hc + pick([1, 1.5, 2]);
+  const A0 = { x: 5, y: 7.6 }, c0 = pick([5, 6, 7]), hc = pick([2.5, 3, 3.5]), b0 = hc + pick([1, 1.5, 2]);
   return { tools: TRI, W: 14, H: 9.5, aufgabe: `<b>Konstruiere</b> ein Dreieck ABC mit c = ${cm(c0)}, h<sub>c</sub> = ${cm(hc)} und b = ${cm(b0)}.<br><span class="mut">(h<sub>c</sub> ist die Höhe: der Abstand von C zur Geraden AB.)</span>`,
     tipp: 'Strecke AB → Senkrechte zu AB durch A → Kreis um A mit r = h꜀ → Parallele zu AB durch den Schnittpunkt → Kreis um A mit r = b → C markieren → verbinden.',
     given(G) { G.pt('A', A0, { x: -.6, y: .45 }); },
@@ -1454,6 +1475,7 @@ const TOPICS = [
       ocard('SWS: c = 6 cm, α = 50°, b = 4,5 cm', figBox(8, 6, sws), '<ol class="instr"><li>Strecke AB = c = 6 cm</li><li>Winkel α = 50° bei A antragen (Geodreieck)</li><li>Auf dem neuen Schenkel b = 4,5 cm abtragen → C</li><li>B mit C verbinden</li></ol>'),
       ocard('WSW: c = 6 cm, α = 45°, β = 60°', figBox(8, 6, wsw), '<ol class="instr"><li>Strecke AB = c = 6 cm</li><li>Winkel α = 45° bei A antragen</li><li>Winkel β = 60° bei B antragen (gleiche Seite!)</li><li>Die Schenkel schneiden sich in C</li></ol>')));
     L(h, merk('Eindeutig', 'Bei SSS, SWS und WSW gibt es (bis auf Spiegelung) <b>genau ein</b> Dreieck. Alle richtig konstruierten Dreiecke sind <b>deckungsgleich</b>.') +
+      merk('Achtung: Welche Seite ist welche?', 'Zeichne immer zuerst eine <b>Planfigur</b>. Die Seite <b>b</b> ist die Strecke <b>AC</b> (gegenüber von B) – der Kreis für b gehört also um <b>A</b>. Die Seite <b>a</b> ist <b>BC</b> – ihr Kreis gehört um <b>B</b>.<br>Wenn du den Kreis um den falschen Punkt zeichnest, wird aus SWS eine SsW-Konstruktion. Dann schneidet der Kreis den Schenkel oft <b>gar nicht</b> – das Dreieck scheint unmöglich, aber es ist nur falsch beschriftet.') +
       merk('Genau messen', 'Längen auf <b>1 mm</b> genau, Winkel auf <b>1°</b> genau. Kontrolle: α + β + γ = 180°.') +
       '<b>Am Tablet:</b> Mit dem Werkzeug <b>Winkel</b> legst du das Geodreieck an: Finger auf den Scheitelpunkt, ziehen, bei der richtigen Gradzahl loslassen. Mit dem Werkzeug <b>Strecke</b> kannst du nachmessen.');
   },
