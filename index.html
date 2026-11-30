@@ -275,6 +275,8 @@ svg.hist .goal{stroke:var(--ok);stroke-dasharray:5 4;stroke-width:1.5}
 <div id="toast"></div>
 <div id="pop"></div>
 <script>
+function zahlNorm(s){ s=String(s==null?'':s); try{ s=s.normalize('NFKC'); }catch(e){} return s.replace(/[、，﹐،٫]/g,',').replace(/[。．﹒]/g,'.').replace(/[\u200B-\u200D\u2060\uFEFF]/g,'').replace(/[−–—﹣－‐‑]/g,'-'); }  /* breite Zeichen von chinesischen Tastaturen (z. B. „，“) in normale umwandeln */
+
 'use strict';
 /* =====================================================================
    EINSTELLUNGEN FÜR DIE LEHRKRAFT
@@ -318,7 +320,7 @@ const num = v => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : v
 const cm = v => num(v) + '&nbsp;cm';
 const f1 = v => v.toFixed(1).replace('.', ',');
 const mmss = s => { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-const parseNum = s => { const v = parseFloat(String(s).replace(',', '.').replace(/[^\d.\-]/g, '')); return isFinite(v) ? v : null; };
+const parseNum = s => { const v = parseFloat(zahlNorm(s).replace(/\s/g, '').replace(',', '.').replace(/[^\d.\-]/g, '')); return isFinite(v) ? v : null; };
 
 /* ---------- Glossar (Deutsch -> Englisch als Hilfe) ---------- */
 const GLOSS = {
